@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_tagline">Fondos de pantalla que cobran vida</string>
+    <string name="splash_loading">Cargando</string>
+
+    <string name="action_continue">Continuar</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_skip">Omitir</string>
+    <string name="action_get_started">Empezar</string>
+    <string name="action_see_all">Ver todo</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_browse">Explorar fondos</string>
+
+    <string name="language_step">Paso 1 de 4</string>
+    <string name="language_title">Elige tu idioma</string>
+    <string name="language_subtitle">Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="language_search_hint">Buscar idioma</string>
+    <string name="language_name_en">Inglés</string>
+    <string name="language_name_hi">Hindi</string>
+    <string name="language_name_es">Español</string>
+
+    <string name="onboarding_title_1">Fondos 4K increíbles, %1$s</string>
+    <string name="onboarding_highlight_1">elegidos cada día</string>
+    <string name="onboarding_body_1">Cada fondo está seleccionado para verse nítido en cualquier pantalla, desde negros AMOLED hasta degradados vivos.</string>
+    <string name="onboarding_title_2">Una colección para cada %1$s</string>
+    <string name="onboarding_highlight_2">estado de ánimo</string>
+    <string name="onboarding_body_2">Explora sets temáticos —naturaleza, espacio profundo, abstractos atrevidos— y guarda tus favoritos.</string>
+    <string name="onboarding_title_3">Aplícalo con %1$s</string>
+    <string name="onboarding_highlight_3">un toque</string>
+    <string name="onboarding_body_3">Previsualízalo en tu pantalla de inicio y de bloqueo y aplícalo al instante, o deja que Lumora lo cambie cada día.</string>
+    <string name="onboarding_page_indicator">Página %1$d de %2$d</string>
+    <string name="onboarding_badge_4k">4K</string>
+    <string name="onboarding_badge_hdr">HDR</string>
+
+    <string name="nav_home">Inicio</string>
+    <string name="nav_collections">Colecciones</string>
+    <string name="nav_trending">Tendencias</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <string name="home_greeting_morning">Buenos días</string>
+    <string name="home_greeting_afternoon">Buenas tardes</string>
+    <string name="home_greeting_evening">Buenas noches</string>
+    <string name="home_title">Descubre</string>
+    <string name="home_search_hint">Busca fondos, colores, estilos</string>
+    <string name="home_wotd">Fondo del día</string>
+    <string name="home_fresh_drops">Novedades</string>
+
+    <string name="category_all">Todo</string>
+    <string name="category_abstract">Abstracto</string>
+    <string name="category_amoled">AMOLED</string>
+    <string name="category_nature">Naturaleza</string>
+    <string name="category_space">Espacio</string>
+    <string name="category_minimal">Minimalista</string>
+    <string name="category_city">Ciudad</string>
+    <string name="category_cars">Coches</string>
+    <string name="category_anime">Anime</string>
+
+    <string name="content_general">General</string>
+    <string name="content_anime">Anime</string>
+    <string name="content_people">Personas</string>
+
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="wallpaper_untitled">Fondo %1$s</string>
+
+    <string name="collections_subtitle">Sets seleccionados</string>
+    <string name="collections_title">Colecciones</string>
+    <string name="collections_featured">Destacado</string>
+    <string name="collection_amoled_title">Medianoche AMOLED</string>
+    <string name="collection_amoled_desc">Negros puros que ahorran batería</string>
+    <string name="collection_nature_title">Naturaleza salvaje</string>
+    <string name="collection_nature_desc">Bosques, cumbres y aguas abiertas</string>
+    <string name="collection_space_title">Espacio profundo</string>
+    <string name="collection_space_desc">Nebulosas, planetas y estrellas</string>
+    <string name="collection_neon_title">Neón líquido</string>
+    <string name="collection_neon_desc">Abstractos brillantes y atrevidos</string>
+    <string name="collection_minimal_title">Calma del desierto</string>
+    <string name="collection_minimal_desc">Escenas tranquilas y minimalistas</string>
+    <string name="collection_city_title">Luces de ciudad</string>
+    <string name="collection_city_desc">Horizontes de noche</string>
+    <string name="collection_mountains_title">Altas cumbres</string>
+    <string name="collection_mountains_desc">Montañas sobre las nubes</string>
+
+    <string name="trending_subtitle">Lo que todos están usando</string>
+    <string name="trending_title">Tendencias</string>
+    <string name="trending_today">Hoy</string>
+    <string name="trending_week">Esta semana</string>
+    <string name="trending_month">Este mes</string>
+    <string name="trending_year">Este año</string>
+    <string name="trending_hot">Popular</string>
+    <string name="trending_set_now">Aplicar</string>
+    <string name="trending_rank">%1$02d</string>
+
+    <string name="favorites_title">Favoritos</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%1$d fondo guardado</item>
+        <item quantity="many">%1$d fondos guardados</item>
+        <item quantity="other">%1$d fondos guardados</item>
+    </plurals>
+    <string name="favorites_shuffle_title">Mezclar favoritos</string>
+    <string name="favorites_shuffle_body">El cambio automático elige entre tus favoritos</string>
+    <string name="favorites_empty_title">Aún no tienes favoritos</string>
+    <string name="favorites_empty_body">Toca el corazón en cualquier fondo para guardarlo aquí.</string>
+
+    <string name="settings_subtitle">Hazlo tuyo</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_body">Sin anuncios, descargas ilimitadas y acceso anticipado a novedades.</string>
+    <string name="settings_pro_cta">Mejorar</string>
+    <string name="settings_pro_soon">Lumora Pro llegará pronto.</string>
+    <string name="settings_section_preferences">Preferencias</string>
+    <string name="settings_section_content">Contenido</string>
+    <string name="settings_section_automation">Automatización</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Predeterminado del sistema</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="settings_categories">Categorías</string>
+    <string name="settings_categories_hint">Elige al menos una</string>
+    <string name="settings_min_resolution">Resolución mínima</string>
+    <string name="resolution_any">Cualquiera</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
+    <string name="resolution_qhd">QHD (2560×1440)</string>
+    <string name="resolution_uhd">4K (3840×2160)</string>
+    <string name="settings_portrait_only">Solo formato móvil</string>
+    <string name="settings_portrait_only_body">Muestra fondos verticales que encajan en tu pantalla</string>
+    <string name="settings_auto_change">Cambiar fondo automáticamente</string>
+    <string name="settings_auto_change_body">Un fondo nuevo cada 24 horas</string>
+    <string name="settings_auto_change_target">Aplicar en</string>
+    <string name="settings_rate">Valorar Lumora</string>
+    <string name="settings_privacy">Política de privacidad</string>
+    <string name="settings_source">Fondos de Wallhaven</string>
+    <string name="settings_version">Versión %1$s</string>
+
+    <string name="target_home">Pantalla de inicio</string>
+    <string name="target_lock">Pantalla de bloqueo</string>
+    <string name="target_both">Ambas</string>
+
+    <string name="detail_set_wallpaper">Aplicar fondo</string>
+    <string name="detail_set_on">Aplicar fondo en</string>
+    <string name="detail_download">Descargar</string>
+    <string name="detail_resolution">Resolución</string>
+    <string name="detail_size">Tamaño</string>
+    <string name="detail_views">Vistas</string>
+    <string name="detail_saves">Guardados</string>
+    <string name="detail_uploader">por %1$s</string>
+    <string name="detail_tags">Etiquetas</string>
+    <string name="detail_palette">Paleta</string>
+    <string name="msg_wallpaper_applying">Aplicando fondo…</string>
+    <string name="msg_wallpaper_set">Fondo aplicado</string>
+    <string name="msg_wallpaper_failed">No se pudo aplicar el fondo. Inténtalo de nuevo.</string>
+    <string name="msg_download_started">Guardando en Pictures/Lumora</string>
+    <string name="msg_download_failed">La descarga falló. Inténtalo de nuevo.</string>
+    <string name="msg_storage_permission">Se necesita permiso de almacenamiento para guardar fondos en este dispositivo.</string>
+
+    <string name="browse_results_for">Resultados para “%1$s”</string>
+    <string name="empty_results_title">No se encontraron fondos</string>
+    <string name="empty_results_body">Prueba con otra palabra.</string>
+
+    <string name="error_network">Sin conexión. Revisa tu red.</string>
+    <string name="error_rate_limited">Demasiadas solicitudes. Inténtalo en un minuto.</string>
+    <string name="error_unauthorized">Tu clave de API de Wallhaven no es válida.</string>
+    <string name="error_generic">Algo salió mal.</string>
+
+    <string name="cd_back">Atrás</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_clear_search">Borrar búsqueda</string>
+    <string name="cd_favorite_add">Añadir a favoritos</string>
+    <string name="cd_favorite_remove">Quitar de favoritos</string>
+    <string name="cd_set_wallpaper">Aplicar como fondo</string>
+    <string name="cd_selected">Seleccionado</string>
+    <string name="cd_wallpaper">Fondo %1$s</string>
+    <string name="cd_logo">Logotipo de Lumora</string>
+</resources>

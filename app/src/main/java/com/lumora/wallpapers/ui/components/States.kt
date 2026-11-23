@@ -1,0 +1,195 @@
+package com.lumora.wallpapers.ui.components
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.ImageSearch
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import com.lumora.wallpapers.R
+import com.lumora.wallpapers.data.model.AppError
+import com.lumora.wallpapers.data.model.Wallpaper
+import com.lumora.wallpapers.ui.common.asAppError
+import com.lumora.wallpapers.ui.common.messageRes
+import com.lumora.wallpapers.ui.theme.Dimens
+import com.lumora.wallpapers.ui.theme.LumoraTheme
+
+@Composable
+fun Skeleton(modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.large) {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "skeletonAlpha",
+    )
+    Box(
+        modifier
+            .clip(shape)
+            .alpha(alpha)
+            .background(LumoraTheme.colors.surfaceHigh),
+    )
+}
+
+@Composable
+fun MessageState(
+    icon: ImageVector,
+    title: String,
+    body: String? = null,
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = Dimens.spaceXxl, horizontal = Dimens.screenPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+    ) {
+        Box(
+            Modifier
+                .size(64.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+        }
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)
+        if (body != null) {
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        if (actionText != null && onAction != null) {
+            PrimaryButton(text = actionText, onClick = onAction, trailingIcon = null)
+        }
+    }
+}
+
+@Composable
+fun ErrorState(error: AppError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    MessageState(
+        icon = Icons.Outlined.CloudOff,
+        title = stringResource(error.messageRes()),
+        actionText = stringResource(R.string.action_retry),
+        onAction = onRetry,
+        modifier = modifier,
+    )
+}
+
+/** Placeholder shapes while the first page loads. */
+private val skeletonRatios = listOf(0.56f, 0.75f, 0.75f, 0.56f)
+
+private fun skeletonRatio(index: Int): Float = skeletonRatios[index % skeletonRatios.size]
+
+/**
+ * Tiles take the wallpaper's real shape, so nothing is cropped or zoomed. Extremes are clamped
+ * (very tall phone shots / ultra-wide panoramas) to keep the grid tidy.
+ */
+fun Wallpaper.tileRatio(): Float = aspectRatio.coerceIn(MIN_TILE_RATIO, MAX_TILE_RATIO)
+
+private const val MIN_TILE_RATIO = 0.46f
+private const val MAX_TILE_RATIO = 1.78f
+
+@Composable
+fun PagedWallpaperGrid(
+    wallpapers: LazyPagingItems<Wallpaper>,
+    favoriteIds: Set<String>,
+    onOpen: (Wallpaper) -> Unit,
+    onToggleFavorite: (Wallpaper) -> Unit,
+    modifier: Modifier = Modifier,
+    state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
+    contentPadding: PaddingValues = PaddingValues(Dimens.screenPadding),
+    header: (LazyStaggeredGridScope.() -> Unit)? = null,
+) {
+    LazyVerticalStaggeredGrid(
+        columns = StaggeredGridCells.Fixed(2),
+        state = state,
+        modifier = modifier,
+        contentPadding = contentPadding,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.gridGap),
+        verticalItemSpacing = Dimens.gridGap,
+    ) {
+        header?.invoke(this)
+
+        val refresh = wallpapers.loadState.refresh
+        if (wallpapers.itemCount == 0) {
+            when (refresh) {
+                is LoadState.Loading -> items(count = 6) { index ->
+                    Skeleton(Modifier.fillMaxWidth().aspectRatio(skeletonRatio(index)))
+                }
+                is LoadState.Error -> item(span = StaggeredGridItemSpan.FullLine) {
+                    ErrorState(refresh.error.asAppError(), onRetry = wallpapers::retry)
+                }
+                is LoadState.NotLoading -> if (wallpapers.loadState.append.endOfPaginationReached) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        MessageState(
+                            icon = Icons.Outlined.ImageSearch,
+                            title = stringResource(R.string.empty_results_title),
+                            body = stringResource(R.string.empty_results_body),
+                        )
+                    }
+                }
+            }
+        }
+
+        items(count = wallpapers.itemCount, contentType = { "wallpaper" }) { index ->
+            val wallpaper = wallpapers[index]
+            if (wallpaper != null) {
+                WallpaperCard(
+                    wallpaper = wallpaper,
+                    isFavorite = wallpaper.id in favoriteIds,
+                    onClick = { onOpen(wallpaper) },
+                    onToggleFavorite = { onToggleFavorite(wallpaper) },
+                    modifier = Modifier.fillMaxWidth().aspectRatio(wallpaper.tileRatio()),
+                )
+            }
+        }
+
+        when (val append = wallpapers.loadState.append) {
+            is LoadState.Loading -> item(span = StaggeredGridItemSpan.FullLine) {
+                Box(Modifier.fillMaxWidth().padding(Dimens.spaceLg), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                }
+            }
+            is LoadState.Error -> item(span = StaggeredGridItemSpan.FullLine) {
+                ErrorState(append.error.asAppError(), onRetry = wallpapers::retry)
+            }
+            else -> Unit
+        }
+    }
+}

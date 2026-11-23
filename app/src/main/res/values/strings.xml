@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Lumora</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">Wallpapers that feel alive</string>
+    <string name="splash_loading">Loading</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">Continue</string>
+    <string name="action_next">Next</string>
+    <string name="action_back">Back</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_done">Done</string>
+    <string name="action_browse">Browse wallpapers</string>
+
+    <!-- Language -->
+    <string name="language_step">Step 1 of 4</string>
+    <string name="language_title">Choose your language</string>
+    <string name="language_subtitle">You can change this anytime in Settings.</string>
+    <string name="language_search_hint">Search language</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_hi">Hindi</string>
+    <string name="language_name_es">Spanish</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_hi" translatable="false">हिन्दी</string>
+    <string name="language_native_es" translatable="false">Español</string>
+
+    <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
+    <string name="onboarding_title_1">Stunning 4K walls, %1$s</string>
+    <string name="onboarding_highlight_1">hand-picked daily</string>
+    <string name="onboarding_body_1">Every wallpaper is curated for crisp detail on any screen — from AMOLED blacks to vivid gradients.</string>
+    <string name="onboarding_title_2">A collection for every %1$s</string>
+    <string name="onboarding_highlight_2">mood</string>
+    <string name="onboarding_body_2">Browse themed sets — calm nature, deep space, bold abstracts — and save the ones you love.</string>
+    <string name="onboarding_title_3">Apply it in %1$s</string>
+    <string name="onboarding_highlight_3">one tap</string>
+    <string name="onboarding_body_3">Preview on your home and lock screen, then set it instantly — or let Lumora refresh it for you daily.</string>
+    <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
+    <string name="onboarding_badge_4k">4K</string>
+    <string name="onboarding_badge_hdr">HDR</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_collections">Collections</string>
+    <string name="nav_trending">Trending</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_title">Discover</string>
+    <string name="home_search_hint">Search wallpapers, colors, moods</string>
+    <string name="home_wotd">Wallpaper of the day</string>
+    <string name="home_fresh_drops">Fresh drops</string>
+
+    <!-- Category chips -->
+    <string name="category_all">All</string>
+    <string name="category_abstract">Abstract</string>
+    <string name="category_amoled">AMOLED</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_space">Space</string>
+    <string name="category_minimal">Minimal</string>
+    <string name="category_city">City</string>
+    <string name="category_cars">Cars</string>
+    <string name="category_anime">Anime</string>
+
+    <!-- Wallhaven content categories -->
+    <string name="content_general">General</string>
+    <string name="content_anime">Anime</string>
+    <string name="content_people">People</string>
+
+    <!-- Wallpaper meta -->
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="wallpaper_untitled">Wallpaper %1$s</string>
+
+    <!-- Collections -->
+    <string name="collections_subtitle">Curated sets</string>
+    <string name="collections_title">Collections</string>
+    <string name="collections_featured">Featured</string>
+    <string name="collection_amoled_title">Midnight AMOLED</string>
+    <string name="collection_amoled_desc">True-black walls that save battery</string>
+    <string name="collection_nature_title">Into the Wild</string>
+    <string name="collection_nature_desc">Forests, peaks and open water</string>
+    <string name="collection_space_title">Deep Space</string>
+    <string name="collection_space_desc">Nebulae, planets and starfields</string>
+    <string name="collection_neon_title">Liquid Neon</string>
+    <string name="collection_neon_desc">Bold, glowing abstracts</string>
+    <string name="collection_minimal_title">Desert Calm</string>
+    <string name="collection_minimal_desc">Quiet, minimal scenes</string>
+    <string name="collection_city_title">City Lights</string>
+    <string name="collection_city_desc">Skylines after dark</string>
+    <string name="collection_mountains_title">High Peaks</string>
+    <string name="collection_mountains_desc">Mountains above the clouds</string>
+
+    <!-- Trending -->
+    <string name="trending_subtitle">What everyone\'s setting</string>
+    <string name="trending_title">Trending</string>
+    <string name="trending_today">Today</string>
+    <string name="trending_week">This week</string>
+    <string name="trending_month">This month</string>
+    <string name="trending_year">This year</string>
+    <string name="trending_hot">Hot</string>
+    <string name="trending_set_now">Set now</string>
+    <string name="trending_rank">%1$02d</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favorites</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%1$d saved wallpaper</item>
+        <item quantity="other">%1$d saved wallpapers</item>
+    </plurals>
+    <string name="favorites_shuffle_title">Auto-shuffle favorites</string>
+    <string name="favorites_shuffle_body">Auto-change picks from your favorites</string>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_body">Tap the heart on any wallpaper to save it here.</string>
+
+    <!-- Settings -->
+    <string name="settings_subtitle">Make it yours</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_body">No ads, unlimited downloads and early access to new drops.</string>
+    <string name="settings_pro_cta">Upgrade</string>
+    <string name="settings_pro_soon">Lumora Pro is coming soon.</string>
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_section_content">Content</string>
+    <string name="settings_section_automation">Automation</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_categories_hint">Pick at least one</string>
+    <string name="settings_min_resolution">Minimum resolution</string>
+    <string name="resolution_any">Any</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
+    <string name="resolution_qhd">QHD (2560×1440)</string>
+    <string name="resolution_uhd">4K (3840×2160)</string>
+    <string name="settings_portrait_only">Phone-shaped only</string>
+    <string name="settings_portrait_only_body">Show portrait wallpapers that fit your screen</string>
+    <string name="settings_auto_change">Auto-change wallpaper</string>
+    <string name="settings_auto_change_body">A fresh wallpaper every 24 hours</string>
+    <string name="settings_auto_change_target">Apply to</string>
+    <string name="settings_rate">Rate Lumora</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_source">Wallpapers by Wallhaven</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
+
+    <!-- Wallpaper targets -->
+    <string name="target_home">Home screen</string>
+    <string name="target_lock">Lock screen</string>
+    <string name="target_both">Both</string>
+
+    <!-- Detail -->
+    <string name="detail_set_wallpaper">Set wallpaper</string>
+    <string name="detail_set_on">Set wallpaper on</string>
+    <string name="detail_download">Download</string>
+    <string name="detail_resolution">Resolution</string>
+    <string name="detail_size">Size</string>
+    <string name="detail_views">Views</string>
+    <string name="detail_saves">Saves</string>
+    <string name="detail_uploader">by %1$s</string>
+    <string name="detail_tags">Tags</string>
+    <string name="detail_palette">Palette</string>
+    <string name="msg_wallpaper_applying">Applying wallpaper…</string>
+    <string name="msg_wallpaper_set">Wallpaper applied</string>
+    <string name="msg_wallpaper_failed">Couldn\'t set the wallpaper. Try again.</string>
+    <string name="msg_download_started">Saving to Pictures/Lumora</string>
+    <string name="msg_download_failed">Download failed. Try again.</string>
+    <string name="msg_storage_permission">Storage permission is needed to save wallpapers on this device.</string>
+
+    <!-- Browse / search -->
+    <string name="browse_results_for">Results for “%1$s”</string>
+    <string name="empty_results_title">No wallpapers found</string>
+    <string name="empty_results_body">Try another keyword.</string>
+
+    <!-- Errors -->
+    <string name="error_network">You\'re offline. Check your connection.</string>
+    <string name="error_rate_limited">Too many requests. Try again in a minute.</string>
+    <string name="error_unauthorized">Your Wallhaven API key is invalid.</string>
+    <string name="error_generic">Something went wrong.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_favorite_add">Add to favorites</string>
+    <string name="cd_favorite_remove">Remove from favorites</string>
+    <string name="cd_set_wallpaper">Set as wallpaper</string>
+    <string name="cd_selected">Selected</string>
+    <string name="cd_wallpaper">Wallpaper %1$s</string>
+    <string name="cd_logo">Lumora logo</string>
+
+    <string name="preview_set_on">Set on %1$s</string>
+    <string name="preview_set_both">Set on both screens</string>
+    <string name="preview_hint">Swipe to switch screens · Tap to hide controls</string>
+    <string name="preview_swipe_unlock">Swipe up to unlock</string>
+    <string name="cd_close_preview">Close preview</string>
+
+    <string name="pexels_url" translatable="false">https://www.pexels.com</string>
+    <string name="pexels_attribution">Photos provided by Pexels</string>
+    <string name="detail_photo_by_pexels">Photo by %1$s on Pexels</string>
+
+</resources>

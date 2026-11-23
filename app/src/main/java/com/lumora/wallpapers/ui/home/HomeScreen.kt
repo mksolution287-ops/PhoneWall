@@ -1,0 +1,275 @@
+package com.lumora.wallpapers.ui.home
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
+import com.lumora.wallpapers.R
+import com.lumora.wallpapers.data.model.SearchQuery
+import com.lumora.wallpapers.data.model.Sorting
+import com.lumora.wallpapers.data.model.TopRange
+import com.lumora.wallpapers.data.model.Wallpaper
+import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
+import com.lumora.wallpapers.data.prefs.withFilters
+import com.lumora.wallpapers.data.repository.WallpaperRepository
+import com.lumora.wallpapers.ui.common.UiState
+import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
+import com.lumora.wallpapers.ui.common.metaLine
+import com.lumora.wallpapers.ui.common.toUiState
+import com.lumora.wallpapers.ui.components.Badge
+import com.lumora.wallpapers.ui.components.ChipRow
+import com.lumora.wallpapers.ui.components.ErrorState
+import com.lumora.wallpapers.ui.components.PagedWallpaperGrid
+import com.lumora.wallpapers.ui.components.PexelsAttribution
+import com.lumora.wallpapers.ui.components.ScreenHeader
+import com.lumora.wallpapers.ui.components.SearchField
+import com.lumora.wallpapers.ui.components.SectionHeader
+import com.lumora.wallpapers.ui.components.Skeleton
+import com.lumora.wallpapers.ui.components.WallpaperImage
+import com.lumora.wallpapers.ui.components.bottomScrim
+import com.lumora.wallpapers.ui.navigation.BrowseRoute
+import com.lumora.wallpapers.ui.theme.Dimens
+import com.lumora.wallpapers.ui.theme.LumoraTheme
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.util.Calendar
+
+/** Home filter chips. `query` is the Wallhaven search term, not UI text. */
+enum class HomeCategory(@StringRes val label: Int, val query: String?) {
+    ALL(R.string.category_all, null),
+    ABSTRACT(R.string.category_abstract, "abstract"),
+    AMOLED(R.string.category_amoled, "amoled"),
+    NATURE(R.string.category_nature, "nature"),
+    SPACE(R.string.category_space, "space"),
+    MINIMAL(R.string.category_minimal, "minimalism"),
+    CITY(R.string.category_city, "city"),
+    CARS(R.string.category_cars, "cars"),
+    ANIME(R.string.category_anime, "anime"),
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModel(
+    private val repository: WallpaperRepository,
+    private val preferences: UserPreferencesRepository,
+) : ViewModel() {
+
+    private val _category = MutableStateFlow(HomeCategory.ALL)
+    val category: StateFlow<HomeCategory> = _category.asStateFlow()
+
+    private val _wallpaperOfDay = MutableStateFlow<UiState<Wallpaper>>(UiState.Loading)
+    val wallpaperOfDay: StateFlow<UiState<Wallpaper>> = _wallpaperOfDay.asStateFlow()
+
+    val favoriteIds: StateFlow<Set<String>> =
+        repository.favoriteIds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    val feed: Flow<PagingData<Wallpaper>> = combine(_category, preferences.filters) { cat, filters -> cat to filters }
+        .flatMapLatest { (cat, filters) ->
+            repository.pager(SearchQuery(query = cat.query, sorting = Sorting.DATE_ADDED).withFilters(filters))
+        }
+        .cachedIn(viewModelScope)
+
+    init {
+        loadWallpaperOfDay()
+    }
+
+    fun selectCategory(category: HomeCategory) {
+        _category.value = category
+    }
+
+    fun loadWallpaperOfDay() {
+        viewModelScope.launch {
+            _wallpaperOfDay.value = UiState.Loading
+            val query = SearchQuery(sorting = Sorting.TOPLIST, topRange = TopRange.DAY).withFilters(preferences.filters.first())
+            _wallpaperOfDay.value = repository.firstPage(query)
+                .mapCatching { it.first() }
+                .toUiState()
+        }
+    }
+
+    fun toggleFavorite(wallpaper: Wallpaper) {
+        viewModelScope.launch { repository.setFavorite(wallpaper, wallpaper.id !in favoriteIds.value) }
+    }
+
+    companion object {
+        val Factory = lumoraViewModelFactory { c, _ -> HomeViewModel(c.repository, c.preferences) }
+    }
+}
+
+@Composable
+fun HomeScreen(
+    contentPadding: PaddingValues,
+    onOpenWallpaper: (Wallpaper) -> Unit,
+    onBrowse: (BrowseRoute) -> Unit,
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+) {
+    val feed = viewModel.feed.collectAsLazyPagingItems()
+    val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
+    val category by viewModel.category.collectAsStateWithLifecycle()
+    val wotd by viewModel.wallpaperOfDay.collectAsStateWithLifecycle()
+    var search by rememberSaveable { mutableStateOf("") }
+
+    val resultsTitle = stringResource(R.string.browse_results_for, search.trim())
+    val freshTitle = stringResource(R.string.home_fresh_drops)
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
+    PagedWallpaperGrid(
+        wallpapers = feed,
+        favoriteIds = favorites,
+        onOpen = onOpenWallpaper,
+        onToggleFavorite = viewModel::toggleFavorite,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = Dimens.screenPadding,
+            end = Dimens.screenPadding,
+            top = statusTop + Dimens.statusTop,
+            bottom = contentPadding.calculateBottomPadding(),
+        ),
+    ) {
+        item(span = StaggeredGridItemSpan.FullLine) {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceLg)) {
+                ScreenHeader(caption = stringResource(greetingRes()), title = stringResource(R.string.home_title))
+                PexelsAttribution()
+                SearchField(
+                    value = search,
+                    onValueChange = { search = it },
+                    placeholder = stringResource(R.string.home_search_hint),
+                    onSearch = {
+                        if (search.isNotBlank()) onBrowse(BrowseRoute(title = resultsTitle, query = search.trim()))
+                    },
+                )
+                ChipRow(
+                    items = HomeCategory.entries,
+                    selected = category,
+                    label = { stringResource(it.label) },
+                    onSelect = viewModel::selectCategory,
+                    contentPadding = PaddingValues(0.dp),
+                )
+                WallpaperOfDayCard(state = wotd, onOpen = onOpenWallpaper, onRetry = viewModel::loadWallpaperOfDay)
+                SectionHeader(
+                    title = freshTitle,
+                    actionText = stringResource(R.string.action_see_all),
+                    onAction = {
+                        onBrowse(BrowseRoute(title = freshTitle, query = category.query, sorting = Sorting.DATE_ADDED.name))
+                    },
+                )
+            }
+        }
+    }
+}
+
+@StringRes
+private fun greetingRes(): Int = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+    in 5..11 -> R.string.home_greeting_morning
+    in 12..16 -> R.string.home_greeting_afternoon
+    else -> R.string.home_greeting_evening
+}
+
+@Composable
+private fun WallpaperOfDayCard(
+    state: UiState<Wallpaper>,
+    onOpen: (Wallpaper) -> Unit,
+    onRetry: () -> Unit,
+) {
+    val shape = MaterialTheme.shapes.extraLarge
+    val modifier = Modifier
+        .fillMaxWidth()
+        .height(Dimens.heroHeight)
+    when (state) {
+        UiState.Loading -> Skeleton(modifier, shape)
+        is UiState.Error -> Surface(modifier, shape = shape, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Box(contentAlignment = Alignment.Center) { ErrorState(state.error, onRetry) }
+        }
+        is UiState.Success -> {
+            val wallpaper = state.data
+            Box(
+                modifier
+                    .clip(shape)
+                    .clickable { onOpen(wallpaper) },
+            ) {
+                WallpaperImage(
+                    url = wallpaper.thumbUrl,
+                    fullUrl = wallpaper.imageUrl,
+                    contentDescription = stringResource(R.string.home_wotd),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+                Box(Modifier.fillMaxSize().bottomScrim(LumoraTheme.colors.imageScrim, 0.35f))
+                Badge(
+                    text = stringResource(R.string.home_wotd).uppercase(),
+                    container = LumoraTheme.colors.glass,
+                    content = LumoraTheme.colors.onImage,
+                    modifier = Modifier.padding(Dimens.spaceLg),
+                )
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+                        Text(wallpaper.resolution, style = MaterialTheme.typography.headlineSmall, color = LumoraTheme.colors.onImage)
+                        Text(wallpaper.metaLine(), style = MaterialTheme.typography.bodySmall, color = LumoraTheme.colors.onImageMuted)
+                    }
+                    Surface(
+                        onClick = { onOpen(wallpaper) },
+                        modifier = Modifier.size(48.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Wallpaper, contentDescription = stringResource(R.string.cd_set_wallpaper), modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

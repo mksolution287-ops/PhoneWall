@@ -1,0 +1,117 @@
+package com.lumora.wallpapers.data.model
+
+import com.lumora.wallpapers.data.remote.WallpaperDto
+import retrofit2.HttpException
+import java.io.IOException
+
+data class Wallpaper(
+    val id: String,
+    val imageUrl: String,
+    val thumbUrl: String,
+    val smallThumbUrl: String = thumbUrl,
+    val width: Int,
+    val height: Int,
+    val resolution: String,
+    val category: String = "",
+    val fileType: String = "",
+    val fileSize: Long = 0,
+    val views: Int = 0,
+    val favorites: Int = 0,
+    val colors: List<String> = emptyList(),
+    val uploader: String? = null,
+    val tags: List<Tag> = emptyList(),
+    val pageUrl: String = "",
+    /** Full-quality file for downloads. Defaults to [imageUrl]; Pexels uses the untouched original. */
+    val downloadUrl: String = imageUrl,
+) {
+    val source: WallpaperSource
+        get() = if (id.startsWith(PEXELS_ID_PREFIX)) WallpaperSource.PEXELS else WallpaperSource.WALLHAVEN
+
+    /** Width / height, for Modifier.aspectRatio in staggered grids. Falls back to a phone ratio. */
+    val aspectRatio: Float get() = if (width > 0 && height > 0) width.toFloat() / height else PHONE_RATIO
+
+    val fileExtension: String
+        get() = downloadUrl.substringBefore('?').substringAfterLast('.', "jpg")
+
+    private companion object {
+        const val PHONE_RATIO = 9f / 19.5f
+    }
+}
+
+data class Tag(val id: Long, val name: String)
+
+/** Where wallpapers come from. Pexels IDs are prefixed so they never clash with Wallhaven IDs. */
+enum class WallpaperSource { WALLHAVEN, PEXELS }
+
+const val PEXELS_ID_PREFIX = "pexels-"
+
+
+fun WallpaperDto.toDomain() = Wallpaper(
+    id = id,
+    imageUrl = path,
+    // `large`/`small` are fixed 3:2 landscape crops; `original` keeps the real aspect ratio,
+    // so portrait wallpapers are not zoomed in when shown in tall tiles.
+    thumbUrl = thumbs.original.ifBlank { thumbs.large },
+    smallThumbUrl = thumbs.small.ifBlank { thumbs.large },
+    width = width,
+    height = height,
+    resolution = resolution,
+    category = category,
+    fileType = fileType,
+    fileSize = fileSize,
+    views = views,
+    favorites = favorites,
+    colors = colors,
+    uploader = uploader?.username,
+    tags = tags.map { Tag(it.id, it.name) },
+    pageUrl = url,
+)
+
+/** Wallhaven query values (`sorting`, `topRange`, ...). These are API tokens, not UI text. */
+enum class Sorting(val apiValue: String) {
+    DATE_ADDED("date_added"), RELEVANCE("relevance"), RANDOM("random"),
+    VIEWS("views"), FAVORITES("favorites"), TOPLIST("toplist"),
+}
+
+enum class TopRange(val apiValue: String) {
+    DAY("1d"), WEEK("1w"), MONTH("1M"), YEAR("1y"),
+}
+
+enum class ContentCategory { GENERAL, ANIME, PEOPLE }
+
+enum class MinResolution(val apiValue: String?) {
+    ANY(null), FHD("1920x1080"), QHD("2560x1440"), UHD("3840x2160"),
+}
+
+enum class WallpaperTarget { HOME, LOCK, BOTH }
+
+data class SearchQuery(
+    val query: String? = null,
+    val sorting: Sorting = Sorting.DATE_ADDED,
+    val topRange: TopRange? = null,
+    val colors: String? = null,
+    val categories: Set<ContentCategory> = ContentCategory.entries.toSet(),
+    val minResolution: MinResolution = MinResolution.ANY,
+    val ratios: String? = null,
+    /** Sources to mix. Tag searches (`id:123`) are Wallhaven-only, so they narrow this. */
+    val sources: Set<WallpaperSource> = WallpaperSource.entries.toSet(),
+) {
+    /** "111"-style flags in general/anime/people order. */
+    val categoriesParam: String
+        get() = ContentCategory.entries.joinToString("") { if (it in categories) "1" else "0" }
+}
+
+/** User-facing failure kinds; the UI maps each to a string resource. */
+enum class AppError { NETWORK, RATE_LIMITED, UNAUTHORIZED, UNKNOWN }
+
+fun Throwable.toAppError(): AppError = when (this) {
+    is HttpException -> when (code()) {
+        429 -> AppError.RATE_LIMITED
+        401, 403 -> AppError.UNAUTHORIZED
+        else -> AppError.UNKNOWN
+    }
+    is IOException -> AppError.NETWORK
+    else -> AppError.UNKNOWN
+}
+
+class AppException(val error: AppError, cause: Throwable? = null) : Exception(cause)
