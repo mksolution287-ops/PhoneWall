@@ -1,5 +1,6 @@
 package com.lumora.wallpapers.ui.onboarding
 
+import android.annotation.SuppressLint
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
@@ -134,15 +135,10 @@ fun OnboardingScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Dimens.screenPadding, vertical = Dimens.spaceSm),
+                .padding(horizontal = Dimens.screenPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = colors.onBackground, modifier = Modifier.weight(1f))
-            if (!isLast) {
-                TextButton(onClick = finish) {
-                    Text(stringResource(R.string.action_skip), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                }
-            }
         }
 
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { index ->
@@ -283,6 +279,7 @@ private fun FanIllustration(items: List<Wallpaper>) {
     }
 }
 
+@SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
 private fun OrbitIllustration(items: List<Wallpaper>) {
     val outline = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f)

@@ -58,6 +58,7 @@ enum class AppLanguage(val tag: String, @StringRes val nativeName: Int, @StringR
     HINDI("hi", R.string.language_native_hi, R.string.language_name_hi),
     SPANISH("es", R.string.language_native_es, R.string.language_name_es);
 
+
     companion object {
         fun current(): AppLanguage {
             val active = AppCompatDelegate.getApplicationLocales()[0] ?: Locale.getDefault()
@@ -124,13 +125,6 @@ fun LanguageScreen(
                     Text(stringResource(R.string.language_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-
-            SearchField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = stringResource(R.string.language_search_hint),
-                modifier = Modifier.padding(vertical = Dimens.spaceXl),
-            )
 
             LazyColumn(
                 modifier = Modifier.weight(1f),

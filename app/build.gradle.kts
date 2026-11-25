@@ -20,12 +20,12 @@ val pexelsApiKey: String = localProps.getProperty("PEXELS_API_KEY", "")
 
 android {
     namespace = "com.lumora.wallpapers"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.lumora.wallpapers"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
@@ -33,6 +33,7 @@ android {
         buildConfigField("String", "WALLHAVEN_API_KEY", "\"$wallhavenApiKey\"")
         buildConfigField("String", "PEXELS_BASE_URL", "\"https://api.pexels.com/v1/\"")
         buildConfigField("String", "PEXELS_API_KEY", "\"$pexelsApiKey\"")
+
     }
 
     buildTypes {
