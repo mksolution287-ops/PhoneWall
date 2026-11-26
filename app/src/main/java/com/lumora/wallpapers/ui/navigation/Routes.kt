@@ -21,6 +21,8 @@ data class BrowseRoute(
     val query: String? = null,
     val colors: String? = null,
     val sorting: String = "RELEVANCE",
+    val category: String? = null,
+    val live: Boolean = false,
     /** Tag searches use Wallhaven tag IDs, so they skip Pexels. */
     val wallhavenOnly: Boolean = false,
 )

@@ -16,7 +16,7 @@ val localProps = Properties().apply {
 }
 val wallhavenApiKey: String = localProps.getProperty("WALLHAVEN_API_KEY", "9jsNGq0VuzWV1ck3YclM33sSCq8wPrL3")
 // Pexels API key (https://www.pexels.com/api/). Without it the app shows Wallhaven only.
-val pexelsApiKey: String = localProps.getProperty("PEXELS_API_KEY", "")
+val pexelsApiKey: String = localProps.getProperty("PEXELS_API_KEY", "58783422-84753caf5bd5f0ffc5346fb6d")
 
 android {
     namespace = "com.lumora.wallpapers"
@@ -33,6 +33,12 @@ android {
         buildConfigField("String", "WALLHAVEN_API_KEY", "\"$wallhavenApiKey\"")
         buildConfigField("String", "PEXELS_BASE_URL", "\"https://api.pexels.com/v1/\"")
         buildConfigField("String", "PEXELS_API_KEY", "\"$pexelsApiKey\"")
+        // replace the Pexels key line
+        val pixabayApiKey: String = localProps.getProperty("PIXABAY_API_KEY", "")
+
+// defaultConfig: replace the two PEXELS buildConfigFields
+        buildConfigField("String", "PIXABAY_BASE_URL", "\"https://pixabay.com/\"")
+        buildConfigField("String", "PIXABAY_API_KEY", "\"$pixabayApiKey\"")
 
     }
 
@@ -51,6 +57,7 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -92,6 +99,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
 
     implementation(libs.androidx.datastore.preferences)
+
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

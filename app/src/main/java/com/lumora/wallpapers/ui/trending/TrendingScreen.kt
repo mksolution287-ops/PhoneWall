@@ -56,7 +56,7 @@ import com.lumora.wallpapers.ui.components.Badge
 import com.lumora.wallpapers.ui.components.ChipRow
 import com.lumora.wallpapers.ui.components.ErrorState
 import com.lumora.wallpapers.ui.components.FavoriteButton
-import com.lumora.wallpapers.ui.components.PexelsAttribution
+import com.lumora.wallpapers.ui.components.PixabayAttribution
 import com.lumora.wallpapers.ui.components.ScreenHeader
 import com.lumora.wallpapers.ui.components.Skeleton
 import com.lumora.wallpapers.ui.components.WallpaperImage
@@ -138,7 +138,7 @@ fun TrendingScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceLg), modifier = Modifier.padding(bottom = Dimens.spaceSm)) {
                 ScreenHeader(caption = stringResource(R.string.trending_subtitle), title = stringResource(R.string.trending_title))
-                PexelsAttribution()
+                PixabayAttribution()
                 ChipRow(
                     items = TrendingRange.entries,
                     selected = range,

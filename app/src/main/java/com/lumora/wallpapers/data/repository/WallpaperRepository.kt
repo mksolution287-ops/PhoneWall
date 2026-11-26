@@ -9,6 +9,8 @@ import com.lumora.wallpapers.data.local.toFavoriteEntity
 import com.lumora.wallpapers.data.model.AppError
 import com.lumora.wallpapers.data.model.AppException
 import com.lumora.wallpapers.data.model.PEXELS_ID_PREFIX
+import com.lumora.wallpapers.data.model.PIXABAY_ID_PREFIX
+import com.lumora.wallpapers.data.model.PIXABAY_VIDEO_PREFIX
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.Wallpaper
@@ -17,9 +19,9 @@ import com.lumora.wallpapers.data.model.toAppError
 import com.lumora.wallpapers.data.model.toDomain
 import com.lumora.wallpapers.data.paging.MixedPagingSource
 import com.lumora.wallpapers.data.paging.fetch
-import com.lumora.wallpapers.data.remote.PexelsApi
+import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.WallhavenApi
-import com.lumora.wallpapers.data.remote.pexelsNumericId
+import com.lumora.wallpapers.data.remote.pixabayNumericId
 import com.lumora.wallpapers.data.remote.toDomain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -34,9 +36,9 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class WallpaperRepository(
     private val wallhaven: WallhavenApi,
-    private val pexels: PexelsApi,
+    private val pixabay: PixabayApi,
     private val favoritesDao: FavoritesDao,
-    private val pexelsEnabled: Boolean,
+    private val pixabayEnabled: Boolean,
 ) {
 
     /** Short-lived cache for first pages (heroes, covers). Saves quota, especially Pexels' 200/hour. */
@@ -44,11 +46,12 @@ class WallpaperRepository(
 
     fun pager(query: SearchQuery): Flow<PagingData<Wallpaper>> = Pager(
         config = PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE / 2, enablePlaceholders = false),
-        pagingSourceFactory = { MixedPagingSource(wallhaven, pexels, query, availableSources(query)) },
+        pagingSourceFactory = { MixedPagingSource(wallhaven, pixabay, query, availableSources(query)) },
     ).flow
 
     /** First page from every source, shuffled together. Cached for a few minutes. */
     suspend fun firstPage(query: SearchQuery): Result<List<Wallpaper>> {
+        if (availableSources(query).isEmpty()) return Result.failure(AppException(AppError.UNAUTHORIZED))
         firstPageCache[query]?.let { (time, items) ->
             if (System.currentTimeMillis() - time < CACHE_MS) return Result.success(items)
         }
@@ -66,23 +69,37 @@ class WallpaperRepository(
 
     /** Full details. Wallhaven adds tags, uploader and palette; Pexels adds the photographer. */
     suspend fun details(id: String): Result<Wallpaper> = safeCall {
-        val pexelsId = id.pexelsNumericId()
-        if (id.startsWith(PEXELS_ID_PREFIX) && pexelsId != null) {
-            if (!pexelsEnabled) throw AppException(AppError.UNAUTHORIZED)
-            pexels.photo(pexelsId).toDomain()
+        if (id.startsWith(PIXABAY_ID_PREFIX)) {
+            if (!pixabayEnabled) throw AppException(AppError.UNAUTHORIZED)
+            val numeric = id.pixabayNumericId() ?: throw AppException(AppError.UNKNOWN)
+            if (id.startsWith(PIXABAY_VIDEO_PREFIX)) pixabay.videos(id = numeric).hits.first().toDomain()
+            else pixabay.images(id = numeric).hits.first().toDomain()
         } else {
             wallhaven.wallpaper(id).data.toDomain()
         }
     }
 
     /** A random wallpaper from a random source, for the daily auto-change. */
+    /** The daily auto-change sets a bitmap, so it never picks live wallpapers. */
     suspend fun randomWallpaper(query: SearchQuery): Result<Wallpaper> = safeCall {
-        when (availableSources(query).random()) {
+        val q = query.copy(live = false)
+        when (availableSources(q).random()) {
             WallpaperSource.WALLHAVEN ->
-                wallhaven.fetch(query.copy(sorting = Sorting.RANDOM), page = 1).data.random().toDomain()
-            WallpaperSource.PEXELS ->
-                pexels.fetch(query, page = (1..RANDOM_PAGES).random()).photos.random().toDomain()
+                wallhaven.fetch(q.forWallhaven().copy(sorting = Sorting.RANDOM), page = 1).data.random().toDomain()
+            WallpaperSource.PIXABAY ->
+                pixabay.fetch(q, page = (1..RANDOM_PAGES).random()).items.random()
         }
+    }
+
+    private suspend fun fetchFirst(source: WallpaperSource, query: SearchQuery): List<Wallpaper> = when (source) {
+        WallpaperSource.WALLHAVEN -> wallhaven.fetch(query.forWallhaven(), page = 1).data.map { it.toDomain() }
+        WallpaperSource.PIXABAY -> pixabay.fetch(query, page = 1).items
+    }
+
+    private fun availableSources(query: SearchQuery): Set<WallpaperSource> {
+        if (query.live) return if (pixabayEnabled) setOf(WallpaperSource.PIXABAY) else emptySet()
+        val sources = if (pixabayEnabled) query.sources else query.sources - WallpaperSource.PIXABAY
+        return sources.ifEmpty { setOf(WallpaperSource.WALLHAVEN) }
     }
 
     val favorites: Flow<List<Wallpaper>> = favoritesDao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -93,17 +110,6 @@ class WallpaperRepository(
 
     suspend fun setFavorite(wallpaper: Wallpaper, favorite: Boolean) {
         if (favorite) favoritesDao.insert(wallpaper.toFavoriteEntity()) else favoritesDao.delete(wallpaper.id)
-    }
-
-    private suspend fun fetchFirst(source: WallpaperSource, query: SearchQuery): List<Wallpaper> = when (source) {
-        WallpaperSource.WALLHAVEN -> wallhaven.fetch(query, page = 1).data.map { it.toDomain() }
-        WallpaperSource.PEXELS -> pexels.fetch(query, page = 1).photos.map { it.toDomain() }
-    }
-
-    /** The query's sources, minus Pexels when it has no key. Never empty: Wallhaven needs no key. */
-    private fun availableSources(query: SearchQuery): Set<WallpaperSource> {
-        val sources = if (pexelsEnabled) query.sources else query.sources - WallpaperSource.PEXELS
-        return sources.ifEmpty { setOf(WallpaperSource.WALLHAVEN) }
     }
 
     private suspend fun <T> safeCall(block: suspend () -> T): Result<T> = try {

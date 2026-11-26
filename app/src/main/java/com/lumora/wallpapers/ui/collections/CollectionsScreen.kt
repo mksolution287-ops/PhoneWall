@@ -47,7 +47,7 @@ import com.lumora.wallpapers.data.prefs.withFilters
 import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.components.Badge
-import com.lumora.wallpapers.ui.components.PexelsAttribution
+import com.lumora.wallpapers.ui.components.PixabayAttribution
 import com.lumora.wallpapers.ui.components.ScreenHeader
 import com.lumora.wallpapers.ui.components.WallpaperImage
 import com.lumora.wallpapers.ui.components.bottomScrim
@@ -61,7 +61,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Curated sets backed by Wallhaven searches. `query` is an API search term. */
+/** Curated sets backed by keyword searches (Wallhaven and Pixabay). `query` is an API search term. */
 enum class CuratedCollection(@StringRes val title: Int, @StringRes val description: Int, val query: String) {
     AMOLED(R.string.collection_amoled_title, R.string.collection_amoled_desc, "amoled"),
     NATURE(R.string.collection_nature_title, R.string.collection_nature_desc, "nature"),
@@ -86,7 +86,7 @@ class CollectionsViewModel(
     init {
         viewModelScope.launch {
             val filters = preferences.filters.first()
-            // Sequential on purpose: Wallhaven allows 45 calls per minute.
+            // Sequential on purpose: Wallhaven allows 45 calls per minute, Pixabay 100 per minute.
             CuratedCollection.entries.forEach { collection ->
                 val query = SearchQuery(query = collection.query, sorting = Sorting.FAVORITES).withFilters(filters)
                 repository.firstPage(query).onSuccess { list ->
@@ -132,7 +132,7 @@ fun CollectionsScreen(
                     caption = stringResource(R.string.collections_subtitle),
                     title = stringResource(R.string.collections_title),
                 )
-                PexelsAttribution()
+                PixabayAttribution()
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {

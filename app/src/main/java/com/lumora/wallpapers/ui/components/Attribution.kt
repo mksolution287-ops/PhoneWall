@@ -19,19 +19,19 @@ import com.lumora.wallpapers.data.model.WallpaperSource
 import com.lumora.wallpapers.ui.theme.Dimens
 
 /** True when a Pexels key is configured, i.e. feeds may contain Pexels photos. */
-val pexelsEnabled: Boolean get() = BuildConfig.PEXELS_API_KEY.isNotBlank()
+val pixabayEnabled: Boolean get() = BuildConfig.PIXABAY_API_KEY.isNotBlank()
 
 /**
  * Pexels' guidelines ask for a prominent link to Pexels wherever its photos appear.
  * Shown under the header of every mixed feed.
  */
 @Composable
-fun PexelsAttribution(modifier: Modifier = Modifier) {
-    if (!pexelsEnabled) return
+fun PixabayAttribution(modifier: Modifier = Modifier) {
+    if (!pixabayEnabled) return
     val uriHandler = LocalUriHandler.current
-    val url = stringResource(R.string.pexels_url)
+    val url = stringResource(R.string.pixabay_url)
     Text(
-        text = stringResource(R.string.pexels_attribution),
+        text = stringResource(R.string.pixabay_attribution),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
@@ -40,6 +40,7 @@ fun PexelsAttribution(modifier: Modifier = Modifier) {
             .padding(vertical = Dimens.spaceXs),
     )
 }
+
 
 /**
  * Credit line for one wallpaper: "Photo by Jane on Pexels" (links to the photo page, as Pexels asks)
@@ -53,15 +54,18 @@ fun WallpaperCredit(
 ) {
     val name = wallpaper.uploader ?: return
     val uriHandler = LocalUriHandler.current
-    val pexelsUrl = stringResource(R.string.pexels_url)
+    val pixabayUrl = stringResource(R.string.pixabay_url)
     when (wallpaper.source) {
-        WallpaperSource.PEXELS -> Text(
-            text = stringResource(R.string.detail_photo_by_pexels, name),
+        WallpaperSource.PIXABAY -> Text(
+            text = stringResource(
+                if (wallpaper.isLive) R.string.detail_video_by_pixabay else R.string.detail_photo_by_pixabay,
+                name,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = color,
             textDecoration = TextDecoration.Underline,
             modifier = modifier.clickable(role = Role.Button) {
-                uriHandler.safeOpen(wallpaper.pageUrl.ifBlank { pexelsUrl })
+                uriHandler.safeOpen(wallpaper.pageUrl.ifBlank { pixabayUrl })
             },
         )
         WallpaperSource.WALLHAVEN -> Text(

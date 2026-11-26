@@ -88,7 +88,7 @@ import com.lumora.wallpapers.ui.common.labelRes
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.components.ScreenHeader
 import com.lumora.wallpapers.ui.components.lumoraSwitchColors
-import com.lumora.wallpapers.ui.components.pexelsEnabled
+import com.lumora.wallpapers.ui.components.pixabayEnabled
 import com.lumora.wallpapers.ui.language.AppLanguage
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
@@ -141,7 +141,7 @@ fun SettingsScreen(
     val proSoon = stringResource(R.string.settings_pro_soon)
     val privacyUrl = stringResource(R.string.privacy_policy_url)
     val wallhavenUrl = stringResource(R.string.wallhaven_url)
-    val pexelsUrl = stringResource(R.string.pexels_url)
+    val pixabayUrl = stringResource(R.string.pixabay_url)
 
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -197,8 +197,8 @@ fun SettingsScreen(
                 SettingsRow(Icons.Outlined.StarOutline, stringResource(R.string.settings_rate), onClick = { context.openStoreListing() })
                 SettingsRow(Icons.Outlined.Policy, stringResource(R.string.settings_privacy), onClick = { context.openUrl(privacyUrl) })
                 SettingsRow(Icons.Outlined.Public, stringResource(R.string.settings_source), onClick = { context.openUrl(wallhavenUrl) })
-                if (pexelsEnabled) {
-                    SettingsRow(Icons.Outlined.PhotoCamera, stringResource(R.string.pexels_attribution), onClick = { context.openUrl(pexelsUrl) })
+                if (pixabayEnabled) {
+                    SettingsRow(Icons.Outlined.PhotoCamera, stringResource(R.string.pixabay_attribution), onClick = { context.openUrl(pixabayUrl) })
                 }
             }
 

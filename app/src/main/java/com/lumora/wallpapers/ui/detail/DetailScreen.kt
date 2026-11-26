@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -61,17 +58,18 @@ import com.lumora.wallpapers.data.model.Tag
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperTarget
 import com.lumora.wallpapers.data.repository.WallpaperRepository
+import com.lumora.wallpapers.live.LiveWallpaperApplier
 import com.lumora.wallpapers.system.WallpaperApplier
 import com.lumora.wallpapers.system.WallpaperDownloader
 import com.lumora.wallpapers.ui.common.displayTitle
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.common.metaLine
 import com.lumora.wallpapers.ui.components.ColorDot
-import com.lumora.wallpapers.ui.components.WallpaperCredit
 import com.lumora.wallpapers.ui.components.FavoriteButton
 import com.lumora.wallpapers.ui.components.GlassIconButton
 import com.lumora.wallpapers.ui.components.PrimaryButton
 import com.lumora.wallpapers.ui.components.SecondaryButton
+import com.lumora.wallpapers.ui.components.WallpaperCredit
 import com.lumora.wallpapers.ui.components.WallpaperImage
 import com.lumora.wallpapers.ui.components.bottomScrim
 import com.lumora.wallpapers.ui.navigation.BrowseRoute
@@ -95,6 +93,7 @@ class DetailViewModel(
     route: DetailRoute,
     private val repository: WallpaperRepository,
     private val applier: WallpaperApplier,
+    private val liveApplier: LiveWallpaperApplier,
     private val downloader: WallpaperDownloader,
 ) : ViewModel() {
 
@@ -126,9 +125,20 @@ class DetailViewModel(
         viewModelScope.launch {
             _applying.value = true
             _messages.send(R.string.msg_wallpaper_applying)
-            val result = applier.apply(_wallpaper.value.imageUrl, target)
+            val current = _wallpaper.value
+            val success: Boolean
+            val doneMessage: Int
+            if (current.isLive) {
+                // Refetch so we have the real mp4 URL even if we came from a lightweight route or a favorite.
+                val fresh = repository.details(current.id).getOrNull() ?: current
+                success = liveApplier.apply(fresh.downloadUrl).isSuccess
+                doneMessage = R.string.msg_live_opened
+            } else {
+                success = applier.apply(current.imageUrl, target).isSuccess
+                doneMessage = R.string.msg_wallpaper_set
+            }
             _applying.value = false
-            _messages.send(if (result.isSuccess) R.string.msg_wallpaper_set else R.string.msg_wallpaper_failed)
+            _messages.send(if (success) doneMessage else R.string.msg_wallpaper_failed)
         }
     }
 
@@ -143,7 +153,13 @@ class DetailViewModel(
 
     companion object {
         val Factory = lumoraViewModelFactory { c, handle ->
-            DetailViewModel(handle.toRoute<DetailRoute>(), c.repository, c.wallpaperApplier, c.downloader)
+            DetailViewModel(
+                handle.toRoute<DetailRoute>(),
+                c.repository,
+                c.wallpaperApplier,
+                c.liveWallpaperApplier,
+                c.downloader,
+            )
         }
     }
 }
@@ -164,7 +180,7 @@ fun DetailScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { res ->
-            if (res == R.string.msg_wallpaper_set) showPreview = false
+            if (res == R.string.msg_wallpaper_set || res == R.string.msg_live_opened) showPreview = false
             snackbar.showSnackbar(context.getString(res))
         }
     }
@@ -186,6 +202,7 @@ fun DetailScreen(
             .background(MaterialTheme.colorScheme.background),
     ) {
         // Thumbnail first for an instant preview, full image fades in over it.
+        // For live wallpapers both are the video's poster frame.
         WallpaperImage(url = wallpaper.thumbUrl, contentDescription = null, modifier = Modifier.fillMaxSize())
         AsyncImage(
             model = wallpaper.imageUrl,

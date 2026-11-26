@@ -24,7 +24,6 @@ inline fun <reified VM : ViewModel> lumoraViewModelFactory(
         create(app.container, createSavedStateHandle())
     }
 }
-
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
     data class Success<T>(val data: T) : UiState<T>

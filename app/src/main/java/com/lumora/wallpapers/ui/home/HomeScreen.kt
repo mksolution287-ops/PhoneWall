@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -46,6 +45,7 @@ import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.TopRange
 import com.lumora.wallpapers.data.model.Wallpaper
+import com.lumora.wallpapers.data.model.WallpaperCategory
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
 import com.lumora.wallpapers.data.prefs.withFilters
 import com.lumora.wallpapers.data.repository.WallpaperRepository
@@ -57,7 +57,7 @@ import com.lumora.wallpapers.ui.components.Badge
 import com.lumora.wallpapers.ui.components.ChipRow
 import com.lumora.wallpapers.ui.components.ErrorState
 import com.lumora.wallpapers.ui.components.PagedWallpaperGrid
-import com.lumora.wallpapers.ui.components.PexelsAttribution
+import com.lumora.wallpapers.ui.components.PixabayAttribution
 import com.lumora.wallpapers.ui.components.ScreenHeader
 import com.lumora.wallpapers.ui.components.SearchField
 import com.lumora.wallpapers.ui.components.SectionHeader
@@ -80,17 +80,34 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
-/** Home filter chips. `query` is the Wallhaven search term, not UI text. */
-enum class HomeCategory(@StringRes val label: Int, val query: String?) {
-    ALL(R.string.category_all, null),
-    ABSTRACT(R.string.category_abstract, "abstract"),
-    AMOLED(R.string.category_amoled, "amoled"),
-    NATURE(R.string.category_nature, "nature"),
-    SPACE(R.string.category_space, "space"),
-    MINIMAL(R.string.category_minimal, "minimalism"),
-    CITY(R.string.category_city, "city"),
-    CARS(R.string.category_cars, "cars"),
-    ANIME(R.string.category_anime, "anime"),
+/**
+ * Home filter chips. `query` is a search term, `category` is a Pixabay category (Wallhaven gets
+ * its keyword instead), `live` switches to video wallpapers. None of these are UI text.
+ */
+enum class HomeCategory(
+    @StringRes val label: Int,
+    val query: String? = null,
+    val category: WallpaperCategory? = null,
+    val live: Boolean = false,
+) {
+    ALL(R.string.category_all),
+    LIVE(R.string.category_live, live = true),
+    ABSTRACT(R.string.category_abstract, query = "abstract"),
+    AMOLED(R.string.category_amoled, query = "amoled"),
+    NATURE(R.string.category_nature, category = WallpaperCategory.NATURE),
+    SPACE(R.string.category_space, query = "space"),
+    MINIMAL(R.string.category_minimal, query = "minimalism"),
+    CITY(R.string.category_city, query = "city"),
+    CARS(R.string.category_cars, query = "cars"),
+    ANIME(R.string.category_anime, query = "anime"),
+    ANIMALS(R.string.category_animals, category = WallpaperCategory.ANIMALS),
+    TRAVEL(R.string.category_travel, category = WallpaperCategory.TRAVEL),
+    ARCHITECTURE(R.string.category_architecture, category = WallpaperCategory.BUILDINGS),
+    FOOD(R.string.category_food, category = WallpaperCategory.FOOD),
+    SPORTS(R.string.category_sports, category = WallpaperCategory.SPORTS),
+    SCIENCE(R.string.category_science, category = WallpaperCategory.SCIENCE),
+    MUSIC(R.string.category_music, category = WallpaperCategory.MUSIC),
+    FASHION(R.string.category_fashion, category = WallpaperCategory.FASHION),
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -110,7 +127,14 @@ class HomeViewModel(
 
     val feed: Flow<PagingData<Wallpaper>> = combine(_category, preferences.filters) { cat, filters -> cat to filters }
         .flatMapLatest { (cat, filters) ->
-            repository.pager(SearchQuery(query = cat.query, sorting = Sorting.DATE_ADDED).withFilters(filters))
+            repository.pager(
+                SearchQuery(
+                    query = cat.query,
+                    category = cat.category,
+                    live = cat.live,
+                    sorting = Sorting.DATE_ADDED,
+                ).withFilters(filters),
+            )
         }
         .cachedIn(viewModelScope)
 
@@ -174,7 +198,7 @@ fun HomeScreen(
         item(span = StaggeredGridItemSpan.FullLine) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceLg)) {
                 ScreenHeader(caption = stringResource(greetingRes()), title = stringResource(R.string.home_title))
-                PexelsAttribution()
+                PixabayAttribution()
                 SearchField(
                     value = search,
                     onValueChange = { search = it },
@@ -195,7 +219,15 @@ fun HomeScreen(
                     title = freshTitle,
                     actionText = stringResource(R.string.action_see_all),
                     onAction = {
-                        onBrowse(BrowseRoute(title = freshTitle, query = category.query, sorting = Sorting.DATE_ADDED.name))
+                        onBrowse(
+                            BrowseRoute(
+                                title = freshTitle,
+                                query = category.query,
+                                sorting = Sorting.DATE_ADDED.name,
+                                category = category.category?.name,
+                                live = category.live,
+                            ),
+                        )
                     },
                 )
             }

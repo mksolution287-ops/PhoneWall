@@ -8,7 +8,7 @@ import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperSource
 import com.lumora.wallpapers.data.model.toAppError
 import com.lumora.wallpapers.data.model.toDomain
-import com.lumora.wallpapers.data.remote.PexelsApi
+import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.WallhavenApi
 import com.lumora.wallpapers.data.remote.toDomain
 import kotlinx.coroutines.CancellationException
@@ -26,7 +26,7 @@ import kotlin.random.Random
  */
 class MixedPagingSource(
     private val wallhaven: WallhavenApi,
-    private val pexels: PexelsApi,
+    private val pixabay: PixabayApi,
     private val query: SearchQuery,
     sources: Set<WallpaperSource>,
 ) : PagingSource<Int, Wallpaper>() {
@@ -72,9 +72,9 @@ class MixedPagingSource(
                 val lastPage = response.meta?.lastPage ?: page
                 SourcePage(source, response.data.map { it.toDomain() }, hasMore = page < lastPage && response.data.isNotEmpty())
             }
-            WallpaperSource.PEXELS -> {
-                val response = pexels.fetch(query, page)
-                SourcePage(source, response.photos.map { it.toDomain() }, hasMore = response.nextPage != null && response.photos.isNotEmpty())
+            WallpaperSource.PIXABAY -> {
+                val r = pixabay.fetch(query, page)
+                SourcePage(source, r.items, hasMore = r.hasMore)
             }
         }
     } catch (e: CancellationException) {

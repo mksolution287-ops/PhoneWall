@@ -211,4 +211,22 @@
     <string name="pexels_attribution">Photos provided by Pexels</string>
     <string name="detail_photo_by_pexels">Photo by %1$s on Pexels</string>
 
+    <string name="category_live">Live</string>
+    <string name="category_animals">Animals</string>
+    <string name="category_travel">Travel</string>
+    <string name="category_architecture">Architecture</string>
+    <string name="category_food">Food</string>
+    <string name="category_sports">Sports</string>
+    <string name="category_science">Science</string>
+    <string name="category_music">Music</string>
+    <string name="category_fashion">Fashion</string>
+    <string name="preview_set_live">Set live wallpaper</string>
+    <string name="msg_live_opened">Choose where to apply it</string>
+    <string name="live_wallpaper_description">Lumora live wallpaper</string>
+
+    <string name="pixabay_url" translatable="false">https://pixabay.com</string>
+    <string name="pixabay_attribution">Images and videos from Pixabay</string>
+    <string name="detail_photo_by_pixabay">Photo by %1$s on Pixabay</string>
+    <string name="detail_video_by_pixabay">Video by %1$s on Pixabay</string>
+
 </resources>

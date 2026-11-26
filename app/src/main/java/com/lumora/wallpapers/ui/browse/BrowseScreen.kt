@@ -24,6 +24,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.Wallpaper
+import com.lumora.wallpapers.data.model.WallpaperCategory
 import com.lumora.wallpapers.data.model.WallpaperSource
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
 import com.lumora.wallpapers.data.prefs.withFilters
@@ -31,7 +32,7 @@ import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.components.BackTopBar
 import com.lumora.wallpapers.ui.components.PagedWallpaperGrid
-import com.lumora.wallpapers.ui.components.PexelsAttribution
+import com.lumora.wallpapers.ui.components.PixabayAttribution
 import com.lumora.wallpapers.ui.navigation.BrowseRoute
 import com.lumora.wallpapers.ui.theme.Dimens
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,6 +54,8 @@ class BrowseViewModel(
         query = route.query,
         colors = route.colors,
         sorting = Sorting.entries.firstOrNull { it.name == route.sorting } ?: Sorting.RELEVANCE,
+        category = route.category?.let { name -> WallpaperCategory.entries.firstOrNull { it.name == name } },
+        live = route.live,
         sources = if (route.wallhavenOnly) setOf(WallpaperSource.WALLHAVEN) else WallpaperSource.entries.toSet(),
     )
 
@@ -96,7 +99,7 @@ fun BrowseScreen(
             modifier = Modifier.padding(horizontal = Dimens.screenPadding, vertical = Dimens.spaceMd),
         )
         if (!viewModel.route.wallhavenOnly) {
-            PexelsAttribution(Modifier.padding(horizontal = Dimens.screenPadding))
+            PixabayAttribution(Modifier.padding(horizontal = Dimens.screenPadding))
         }
         PagedWallpaperGrid(
             wallpapers = items,

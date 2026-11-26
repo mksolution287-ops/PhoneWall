@@ -24,10 +24,16 @@ data class Wallpaper(
     /** Full-quality file for downloads. Defaults to [imageUrl]; Pexels uses the untouched original. */
     val downloadUrl: String = imageUrl,
 ) {
-    val source: WallpaperSource
-        get() = if (id.startsWith(PEXELS_ID_PREFIX)) WallpaperSource.PEXELS else WallpaperSource.WALLHAVEN
+//    val source: WallpaperSource
+//        get() = if (id.startsWith(PEXELS_ID_PREFIX)) WallpaperSource.PEXELS else WallpaperSource.WALLHAVEN
 
     /** Width / height, for Modifier.aspectRatio in staggered grids. Falls back to a phone ratio. */
+
+    val source: WallpaperSource
+        get() = if (id.startsWith(PIXABAY_ID_PREFIX)) WallpaperSource.PIXABAY else WallpaperSource.WALLHAVEN
+
+    val isLive: Boolean get() = id.startsWith(PIXABAY_VIDEO_PREFIX)
+
     val aspectRatio: Float get() = if (width > 0 && height > 0) width.toFloat() / height else PHONE_RATIO
 
     val fileExtension: String
@@ -41,10 +47,14 @@ data class Wallpaper(
 data class Tag(val id: Long, val name: String)
 
 /** Where wallpapers come from. Pexels IDs are prefixed so they never clash with Wallhaven IDs. */
-enum class WallpaperSource { WALLHAVEN, PEXELS }
+//enum class WallpaperSource { WALLHAVEN, PEXELS }
+
+enum class WallpaperSource { WALLHAVEN, PIXABAY }
 
 const val PEXELS_ID_PREFIX = "pexels-"
 
+const val PIXABAY_ID_PREFIX = "pixabay-"
+const val PIXABAY_VIDEO_PREFIX = "pixabay-v-"
 
 fun WallpaperDto.toDomain() = Wallpaper(
     id = id,
@@ -85,6 +95,24 @@ enum class MinResolution(val apiValue: String?) {
 
 enum class WallpaperTarget { HOME, LOCK, BOTH }
 
+/** `pixabay` is Pixabay's category token; `keyword` stands in for it on Wallhaven, which has no categories. */
+enum class WallpaperCategory(val pixabay: String, val keyword: String) {
+    NATURE("nature", "nature"),
+    ANIMALS("animals", "animals"),
+    BACKGROUNDS("backgrounds", "abstract"),
+    PLACES("places", "landscape"),
+    TRAVEL("travel", "travel"),
+    BUILDINGS("buildings", "architecture"),
+    FOOD("food", "food"),
+    SPORTS("sports", "sports"),
+    TRANSPORTATION("transportation", "cars"),
+    SCIENCE("science", "space"),
+    COMPUTER("computer", "technology"),
+    MUSIC("music", "music"),
+    FEELINGS("feelings", "love"),
+    FASHION("fashion", "fashion"),
+}
+
 data class SearchQuery(
     val query: String? = null,
     val sorting: Sorting = Sorting.DATE_ADDED,
@@ -93,15 +121,22 @@ data class SearchQuery(
     val categories: Set<ContentCategory> = ContentCategory.entries.toSet(),
     val minResolution: MinResolution = MinResolution.ANY,
     val ratios: String? = null,
+    val category: WallpaperCategory? = null,
+    val live: Boolean = false,
     /** Sources to mix. Tag searches (`id:123`) are Wallhaven-only, so they narrow this. */
     val sources: Set<WallpaperSource> = WallpaperSource.entries.toSet(),
 ) {
     /** "111"-style flags in general/anime/people order. */
     val categoriesParam: String
         get() = ContentCategory.entries.joinToString("") { if (it in categories) "1" else "0" }
+
+    fun forWallhaven(): SearchQuery =
+        if (query.isNullOrBlank() && category != null) copy(query = category.keyword) else this
+
 }
 
 /** User-facing failure kinds; the UI maps each to a string resource. */
+
 enum class AppError { NETWORK, RATE_LIMITED, UNAUTHORIZED, UNKNOWN }
 
 fun Throwable.toAppError(): AppError = when (this) {
