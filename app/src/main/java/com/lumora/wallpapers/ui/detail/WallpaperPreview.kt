@@ -68,8 +68,10 @@ import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperTarget
 import com.lumora.wallpapers.ui.common.labelRes
 import com.lumora.wallpapers.ui.components.GlassIconButton
+import com.lumora.wallpapers.ui.components.LiveVideo
 import com.lumora.wallpapers.ui.components.PrimaryButton
 import com.lumora.wallpapers.ui.components.WallpaperImage
+import com.lumora.wallpapers.ui.components.hasVideoFile
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
 import kotlinx.coroutines.launch
@@ -84,6 +86,7 @@ private val previewPages = listOf(WallpaperTarget.HOME, WallpaperTarget.LOCK)
 /**
  * Full-screen preview of the wallpaper behind a mock launcher and lock screen.
  * Swipe or use the tabs to switch; tap anywhere to hide the controls and see it clean.
+ * Live wallpapers play their video here; Android's own picker chooses home or lock afterwards.
  */
 @Composable
 fun WallpaperPreview(
@@ -115,6 +118,9 @@ fun WallpaperPreview(
             contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
             modifier = Modifier.fillMaxSize(),
         )
+        if (wallpaper.hasVideoFile) {
+            LiveVideo(url = wallpaper.downloadUrl, modifier = Modifier.fillMaxSize())
+        }
 
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
             when (previewPages[page]) {
@@ -156,30 +162,39 @@ fun WallpaperPreview(
                     verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        stringResource(R.string.preview_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onImageMuted,
-                    )
+                    if (!wallpaper.isLive) {
+                        Text(
+                            stringResource(R.string.preview_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onImageMuted,
+                        )
+                    }
                     PrimaryButton(
-                        text = stringResource(R.string.preview_set_on, stringResource(current.labelRes())),
-                        onClick = { onApply(current) },
+                        text = if (wallpaper.isLive) {
+                            stringResource(R.string.preview_set_live)
+                        } else {
+                            stringResource(R.string.preview_set_on, stringResource(current.labelRes()))
+                        },
+                        // Android's live-wallpaper picker lets the user choose home/lock itself.
+                        onClick = { onApply(if (wallpaper.isLive) WallpaperTarget.BOTH else current) },
                         enabled = !applying,
                         trailingIcon = null,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Surface(
-                        onClick = { onApply(WallpaperTarget.BOTH) },
-                        enabled = !applying,
-                        shape = MaterialTheme.shapes.large,
-                        color = colors.glass,
-                        contentColor = colors.onImage,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(Dimens.buttonHeight),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.preview_set_both), style = MaterialTheme.typography.labelLarge)
+                    if (!wallpaper.isLive) {
+                        Surface(
+                            onClick = { onApply(WallpaperTarget.BOTH) },
+                            enabled = !applying,
+                            shape = MaterialTheme.shapes.large,
+                            color = colors.glass,
+                            contentColor = colors.onImage,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(Dimens.buttonHeight),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(stringResource(R.string.preview_set_both), style = MaterialTheme.typography.labelLarge)
+                            }
                         }
                     }
                 }

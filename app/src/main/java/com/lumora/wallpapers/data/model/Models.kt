@@ -1,5 +1,6 @@
 package com.lumora.wallpapers.data.model
 
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.lumora.wallpapers.data.remote.WallpaperDto
 import retrofit2.HttpException
 import java.io.IOException
@@ -23,6 +24,8 @@ data class Wallpaper(
     val pageUrl: String = "",
     /** Full-quality file for downloads. Defaults to [imageUrl]; Pexels uses the untouched original. */
     val downloadUrl: String = imageUrl,
+    val title: String = "",
+    val previewUrl: String = "",
 ) {
 //    val source: WallpaperSource
 //        get() = if (id.startsWith(PEXELS_ID_PREFIX)) WallpaperSource.PEXELS else WallpaperSource.WALLHAVEN
@@ -30,9 +33,14 @@ data class Wallpaper(
     /** Width / height, for Modifier.aspectRatio in staggered grids. Falls back to a phone ratio. */
 
     val source: WallpaperSource
-        get() = if (id.startsWith(PIXABAY_ID_PREFIX)) WallpaperSource.PIXABAY else WallpaperSource.WALLHAVEN
+        get() = when {
+            id.isOwnId() -> WallpaperSource.OWN
+            id.startsWith(PIXABAY_ID_PREFIX) -> WallpaperSource.PIXABAY
+            else -> WallpaperSource.WALLHAVEN
+        }
 
-    val isLive: Boolean get() = id.startsWith(PIXABAY_VIDEO_PREFIX)
+    val isLive: Boolean
+        get() = id.startsWith(PIXABAY_VIDEO_PREFIX) || id.startsWith(OWN_VIDEO_PREFIX)
 
     val aspectRatio: Float get() = if (width > 0 && height > 0) width.toFloat() / height else PHONE_RATIO
 
@@ -49,12 +57,20 @@ data class Tag(val id: Long, val name: String)
 /** Where wallpapers come from. Pexels IDs are prefixed so they never clash with Wallhaven IDs. */
 //enum class WallpaperSource { WALLHAVEN, PEXELS }
 
-enum class WallpaperSource { WALLHAVEN, PIXABAY }
+
 
 const val PEXELS_ID_PREFIX = "pexels-"
 
 const val PIXABAY_ID_PREFIX = "pixabay-"
 const val PIXABAY_VIDEO_PREFIX = "pixabay-v-"
+
+const val OWN_ID_PREFIX = "own-"
+const val OWN_VIDEO_PREFIX = "ownlive-"
+
+fun String.isOwnId() = startsWith(OWN_ID_PREFIX) || startsWith(OWN_VIDEO_PREFIX)
+
+
+enum class WallpaperSource { WALLHAVEN, PIXABAY, OWN }
 
 fun WallpaperDto.toDomain() = Wallpaper(
     id = id,
@@ -125,6 +141,7 @@ data class SearchQuery(
     val live: Boolean = false,
     /** Sources to mix. Tag searches (`id:123`) are Wallhaven-only, so they narrow this. */
     val sources: Set<WallpaperSource> = WallpaperSource.entries.toSet(),
+    val collectionKey: String? = null,
 ) {
     /** "111"-style flags in general/anime/people order. */
     val categoriesParam: String
@@ -146,6 +163,11 @@ fun Throwable.toAppError(): AppError = when (this) {
         else -> AppError.UNKNOWN
     }
     is IOException -> AppError.NETWORK
+    is FirebaseFirestoreException -> when (code) {
+        FirebaseFirestoreException.Code.UNAVAILABLE -> AppError.NETWORK
+        FirebaseFirestoreException.Code.PERMISSION_DENIED -> AppError.UNAUTHORIZED
+        else -> AppError.UNKNOWN
+    }
     else -> AppError.UNKNOWN
 }
 

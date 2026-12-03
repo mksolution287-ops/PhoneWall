@@ -17,7 +17,7 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val preferences = (application as LumoraApp).container.preferences
+        val preferences = (application as PhoneWall).container.preferences
         setContent {
             val settings by preferences.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
             LumoraTheme(themeMode = settings.themeMode) {

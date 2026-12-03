@@ -9,7 +9,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lumora.wallpapers.AppContainer
-import com.lumora.wallpapers.LumoraApp
+import com.lumora.wallpapers.PhoneWall
 import com.lumora.wallpapers.R
 import com.lumora.wallpapers.data.model.AppError
 import com.lumora.wallpapers.data.model.AppException
@@ -20,10 +20,11 @@ inline fun <reified VM : ViewModel> lumoraViewModelFactory(
     crossinline create: (AppContainer, SavedStateHandle) -> VM,
 ): ViewModelProvider.Factory = viewModelFactory {
     initializer {
-        val app = this[APPLICATION_KEY] as LumoraApp
+        val app = this[APPLICATION_KEY] as PhoneWall
         create(app.container, createSavedStateHandle())
     }
 }
+
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
     data class Success<T>(val data: T) : UiState<T>

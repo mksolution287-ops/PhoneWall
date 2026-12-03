@@ -8,7 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.lumora.wallpapers.LumoraApp
+import com.lumora.wallpapers.PhoneWall
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.prefs.withFilters
@@ -21,7 +21,7 @@ class AutoWallpaperWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val container = (applicationContext as LumoraApp).container
+        val container = (applicationContext as PhoneWall).container
         val settings = container.preferences.current()
         if (!settings.autoChangeEnabled) return Result.success()
 

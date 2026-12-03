@@ -12,7 +12,7 @@
     <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
 
     <application
-        android:name=".LumoraApp"
+        android:name=".PhoneWall"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"

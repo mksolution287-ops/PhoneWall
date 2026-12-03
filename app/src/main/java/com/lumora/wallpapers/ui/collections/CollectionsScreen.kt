@@ -215,7 +215,7 @@ private fun CollectionCard(
 ) {
     Column(
         modifier = Modifier
-            .clip(MaterialTheme.shapes.large)
+            .clip(MaterialTheme.shapes.small)
             .clickable(onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {

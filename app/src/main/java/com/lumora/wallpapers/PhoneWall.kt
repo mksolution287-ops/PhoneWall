@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class LumoraApp : Application(), SingletonImageLoader.Factory {
+class PhoneWall : Application(), SingletonImageLoader.Factory {
 
     lateinit var container: AppContainer
         private set

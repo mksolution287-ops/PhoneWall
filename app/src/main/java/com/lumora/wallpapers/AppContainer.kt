@@ -5,10 +5,12 @@ import androidx.room.Room
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import com.google.firebase.firestore.FirebaseFirestore
 import com.lumora.wallpapers.data.local.LumoraDatabase
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
 import com.lumora.wallpapers.data.prefs.userPreferencesStore
 import com.lumora.wallpapers.data.remote.ApiKeyInterceptor
+import com.lumora.wallpapers.data.remote.OwnWallpaperSource
 import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.PixabayAuthInterceptor
 import com.lumora.wallpapers.data.remote.WallhavenApi
@@ -24,6 +26,8 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
+import coil3.video.VideoFrameDecoder
+
 
 /** Hand-rolled dependency container. Swap for Hilt/Koin if the app grows. */
 class AppContainer(context: Context) {
@@ -73,14 +77,20 @@ class AppContainer(context: Context) {
             .build()
 
     val imageLoader: ImageLoader = ImageLoader.Builder(context)
-        .components { add(OkHttpNetworkFetcherFactory(callFactory = { baseClient })) }
+        .components {
+            add(OkHttpNetworkFetcherFactory(callFactory = { baseClient }))
+            add(VideoFrameDecoder.Factory())
+        }
         .crossfade(true)
         .build()
 
     val preferences = UserPreferencesRepository(context.userPreferencesStore)
+    private val ownSource = OwnWallpaperSource(FirebaseFirestore.getInstance())
+
     val repository = WallpaperRepository(
         wallhaven = api,
         pixabay = pixabayApi,
+        own = ownSource,
         favoritesDao = database.favoritesDao(),
         pixabayEnabled = BuildConfig.PIXABAY_API_KEY.isNotBlank(),
     )

@@ -11,14 +11,13 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.size.Size
 import coil3.toBitmap
-import com.lumora.wallpapers.data.model.PEXELS_ID_PREFIX
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Downloads the full-size image and applies it with WallpaperManager. */
+/** Downloads the full-size image and applies it with WallpaperManager. (Live wallpapers use LiveWallpaperApplier.) */
 class WallpaperApplier(
     private val context: Context,
     private val imageLoader: ImageLoader,
@@ -48,15 +47,18 @@ class WallpaperApplier(
     }
 }
 
-/** Saves the original file to Pictures/Lumora through the system DownloadManager. */
+/** Saves the original file through the system DownloadManager: photos to Pictures/Lumora, videos to Movies/Lumora. */
 class WallpaperDownloader(private val context: Context) {
     fun download(wallpaper: Wallpaper, title: String): Result<Long> = runCatching {
-        val fileName = "$FOLDER/${wallpaper.source.name.lowercase()}-${wallpaper.id.removePrefix(PEXELS_ID_PREFIX)}.${wallpaper.fileExtension}"
+        val safeId = wallpaper.id.replace(Regex("[^A-Za-z0-9_-]"), "")
+        val fileName = "$FOLDER/$safeId.${wallpaper.fileExtension}"
+        val directory = if (wallpaper.isLive) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
+        val mime = if (wallpaper.isLive) "video/mp4" else wallpaper.fileType.ifBlank { "image/*" }
         val request = DownloadManager.Request(Uri.parse(wallpaper.downloadUrl))
             .setTitle(title)
-            .setMimeType(wallpaper.fileType.ifBlank { "image/*" })
+            .setMimeType(mime)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, fileName)
+            .setDestinationInExternalPublicDir(directory, fileName)
         val manager = context.getSystemService(DownloadManager::class.java)
         manager.enqueue(request)
     }

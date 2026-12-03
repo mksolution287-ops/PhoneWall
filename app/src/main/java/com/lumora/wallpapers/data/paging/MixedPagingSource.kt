@@ -8,6 +8,7 @@ import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperSource
 import com.lumora.wallpapers.data.model.toAppError
 import com.lumora.wallpapers.data.model.toDomain
+import com.lumora.wallpapers.data.remote.OwnWallpaperSource
 import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.WallhavenApi
 import com.lumora.wallpapers.data.remote.toDomain
@@ -27,6 +28,7 @@ import kotlin.random.Random
 class MixedPagingSource(
     private val wallhaven: WallhavenApi,
     private val pixabay: PixabayApi,
+    private val own: OwnWallpaperSource,
     private val query: SearchQuery,
     sources: Set<WallpaperSource>,
 ) : PagingSource<Int, Wallpaper>() {
@@ -76,12 +78,17 @@ class MixedPagingSource(
                 val r = pixabay.fetch(query, page)
                 SourcePage(source, r.items, hasMore = r.hasMore)
             }
+            WallpaperSource.OWN -> {
+                val r = own.fetch(query, page)
+                SourcePage(source, r.items, hasMore = r.hasMore)
+            }
         }
     } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        SourcePage(source, emptyList(), hasMore = false, error = AppException(e.toAppError(), e))
-    }
+    throw e
+} catch (e: Exception) {
+    android.util.Log.e("MixedPaging", "source $source failed on page $page", e)
+    SourcePage(source, emptyList(), hasMore = false, error = AppException(e.toAppError(), e))
+}
 
     override fun getRefreshKey(state: PagingState<Int, Wallpaper>): Int? = null
 

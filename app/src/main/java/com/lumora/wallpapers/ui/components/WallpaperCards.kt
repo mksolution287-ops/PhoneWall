@@ -1,9 +1,12 @@
 package com.lumora.wallpapers.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +22,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,20 +32,48 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.video.VideoFrameDecoder
+import coil3.video.videoFrameMillis
 import com.lumora.wallpapers.R
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
 
+private val VIDEO_EXTENSIONS = setOf("mp4", "webm", "mov", "m4v")
+
+private fun String.isVideoUrl(): Boolean =
+    substringBefore('?').substringAfterLast('.', "").lowercase() in VIDEO_EXTENSIONS
+
+/**
+ * Image source for [WallpaperImage]. A plain URL for pictures. For a video URL (a live wallpaper
+ * with no poster image) it asks Coil to decode one frame of the clip, using the video decoder
+ * explicitly so it works whatever the app-wide ImageLoader is configured with.
+ */
+@Composable
+private fun rememberImageModel(url: String): Any {
+    if (!url.isVideoUrl()) return url
+    val context = LocalContext.current
+    return remember(url) {
+        ImageRequest.Builder(context)
+            .data(url)
+            .decoderFactory(VideoFrameDecoder.Factory())
+            .videoFrameMillis(1_000)   // 1 s in, to skip the black first frame many clips start with
+            .build()
+    }
+}
+
 /**
  * Shows [url] (a small thumbnail) immediately. When [fullUrl] is given, the full-size image is
  * layered on top and fades in, so large cards stay sharp instead of showing an upscaled thumb.
  * Coil downsamples the full image to the view's size, so memory stays bounded.
+ * Either URL may point at a video; a frame of it is shown.
  */
 @Composable
 fun WallpaperImage(
@@ -51,14 +85,14 @@ fun WallpaperImage(
 ) {
     Box(modifier.background(LumoraTheme.colors.surfaceHigh)) {
         AsyncImage(
-            model = url,
+            model = rememberImageModel(url),
             contentDescription = contentDescription,
             contentScale = contentScale,
             modifier = Modifier.matchParentSize(),
         )
-        if (fullUrl != null) {
+        if (fullUrl != null && fullUrl != url) {
             AsyncImage(
-                model = fullUrl,
+                model = rememberImageModel(fullUrl),
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = Modifier.matchParentSize(),
@@ -115,7 +149,7 @@ fun FavoriteButton(
     )
 }
 
-/** A wallpaper tile: image, optional label, favourite toggle. */
+/** A wallpaper tile: image, optional label, favourite toggle, and a play badge for live wallpapers. */
 @Composable
 fun WallpaperCard(
     wallpaper: Wallpaper,
@@ -137,6 +171,14 @@ fun WallpaperCard(
             contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
             modifier = Modifier.fillMaxSize(),
         )
+        // Live wallpapers play inside the tile, over the still thumbnail.
+        val tilePreview = wallpaper.tilePreviewUrl
+        if (wallpaper.isLive) {
+            LaunchedEffect(wallpaper.id) {
+                Log.d("LiveTile", "${wallpaper.id} tilePreview=$tilePreview download=${wallpaper.downloadUrl} preview=${wallpaper.previewUrl}")
+            }
+        }
+        tilePreview?.let { LiveTilePreview(url = it, modifier = Modifier.fillMaxSize()) }
         if (label != null) {
             Box(
                 Modifier
@@ -154,6 +196,19 @@ fun WallpaperCard(
                     .fillMaxWidth()
                     .padding(Dimens.spaceMd),
             )
+        }
+        if (wallpaper.isLive) {
+            Box(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(Dimens.spaceSm)
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(LumoraTheme.colors.glass),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = LumoraTheme.colors.onImage, modifier = Modifier.size(18.dp))
+            }
         }
         FavoriteButton(
             isFavorite = isFavorite,
@@ -173,13 +228,13 @@ fun Badge(
     content: Color = MaterialTheme.colorScheme.onPrimary,
     leading: ImageVector? = null,
 ) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(container)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Dimens.spaceXs),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
     ) {
         if (leading != null) Icon(leading, contentDescription = null, tint = content, modifier = Modifier.size(12.dp))
         Text(text = text, style = MaterialTheme.typography.labelSmall, color = content)

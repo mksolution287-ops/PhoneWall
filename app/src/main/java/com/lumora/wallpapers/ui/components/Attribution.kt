@@ -68,7 +68,7 @@ fun WallpaperCredit(
                 uriHandler.safeOpen(wallpaper.pageUrl.ifBlank { pixabayUrl })
             },
         )
-        WallpaperSource.WALLHAVEN -> Text(
+        WallpaperSource.WALLHAVEN, WallpaperSource.OWN -> Text(
             text = stringResource(R.string.detail_uploader, name),
             style = MaterialTheme.typography.bodyMedium,
             color = color,

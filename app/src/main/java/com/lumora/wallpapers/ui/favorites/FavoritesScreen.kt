@@ -1,5 +1,6 @@
 package com.lumora.wallpapers.ui.favorites
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,10 +44,12 @@ import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
 import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
+import com.lumora.wallpapers.ui.components.LiveTilePreview
 import com.lumora.wallpapers.ui.components.MessageState
 import com.lumora.wallpapers.ui.components.ScreenHeader
 import com.lumora.wallpapers.ui.components.WallpaperCard
 import com.lumora.wallpapers.ui.components.lumoraSwitchColors
+import com.lumora.wallpapers.ui.components.tilePreviewUrl
 import com.lumora.wallpapers.ui.theme.Dimens
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -88,6 +92,8 @@ fun FavoritesScreen(
     val shuffle by viewModel.shuffle.collectAsStateWithLifecycle()
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val list = favorites.orEmpty()
+    // Live wallpapers play inside the tile, over the still thumbnail.
+
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),

@@ -67,11 +67,13 @@ import com.lumora.wallpapers.ui.common.metaLine
 import com.lumora.wallpapers.ui.components.ColorDot
 import com.lumora.wallpapers.ui.components.FavoriteButton
 import com.lumora.wallpapers.ui.components.GlassIconButton
+import com.lumora.wallpapers.ui.components.LiveVideo
 import com.lumora.wallpapers.ui.components.PrimaryButton
 import com.lumora.wallpapers.ui.components.SecondaryButton
 import com.lumora.wallpapers.ui.components.WallpaperCredit
 import com.lumora.wallpapers.ui.components.WallpaperImage
 import com.lumora.wallpapers.ui.components.bottomScrim
+import com.lumora.wallpapers.ui.components.hasVideoFile
 import com.lumora.wallpapers.ui.navigation.BrowseRoute
 import com.lumora.wallpapers.ui.navigation.DetailRoute
 import com.lumora.wallpapers.ui.navigation.toWallpaper
@@ -201,15 +203,18 @@ fun DetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        // Thumbnail first for an instant preview, full image fades in over it.
-        // For live wallpapers both are the video's poster frame.
+        // Thumbnail first for an instant preview; then the full image, or the looping video for live wallpapers.
         WallpaperImage(url = wallpaper.thumbUrl, contentDescription = null, modifier = Modifier.fillMaxSize())
-        AsyncImage(
-            model = wallpaper.imageUrl,
-            contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
+        if (wallpaper.hasVideoFile && !showPreview) {
+            LiveVideo(url = wallpaper.downloadUrl, modifier = Modifier.fillMaxSize())
+        } else if (!wallpaper.hasVideoFile) {
+            AsyncImage(
+                model = wallpaper.imageUrl,
+                contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Box(Modifier.fillMaxSize().bottomScrim(LumoraTheme.colors.imageScrim, 0.45f))
 
         Row(
