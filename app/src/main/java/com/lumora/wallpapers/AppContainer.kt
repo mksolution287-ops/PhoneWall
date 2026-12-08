@@ -1,5 +1,6 @@
 package com.lumora.wallpapers
 
+import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import coil3.ImageLoader
@@ -27,10 +28,19 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import coil3.video.VideoFrameDecoder
+import com.lumora.wallpapers.ads.AdsManager
+import com.lumora.wallpapers.ads.RemoteConfigManager
+import com.lumora.wallpapers.analytics.AppAnalytics
 
 
 /** Hand-rolled dependency container. Swap for Hilt/Koin if the app grows. */
 class AppContainer(context: Context) {
+
+    // inside the class
+    val remoteConfig = RemoteConfigManager()
+    val analytics = AppAnalytics(context)
+    val ads =
+        AdsManager(context.applicationContext as Application, remoteConfig.adConfig, analytics)
 
     private val json = Json {
         ignoreUnknownKeys = true

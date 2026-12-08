@@ -57,6 +57,7 @@ class BrowseViewModel(
         category = route.category?.let { name -> WallpaperCategory.entries.firstOrNull { it.name == name } },
         live = route.live,
         sources = if (route.wallhavenOnly) setOf(WallpaperSource.WALLHAVEN) else WallpaperSource.entries.toSet(),
+        collectionKey = route.collectionKey,   // NEW
     )
 
     val wallpapers: Flow<PagingData<Wallpaper>> = preferences.filters

@@ -56,7 +56,12 @@ import java.util.Locale
 enum class AppLanguage(val tag: String, @StringRes val nativeName: Int, @StringRes val localizedName: Int) {
     ENGLISH("en", R.string.language_native_en, R.string.language_name_en),
     HINDI("hi", R.string.language_native_hi, R.string.language_name_hi),
-    SPANISH("es", R.string.language_native_es, R.string.language_name_es);
+    SPANISH("es", R.string.language_native_es, R.string.language_name_es),
+    GERMAN("de",R.string.language_native_de,R.string.language_native_de),
+    ARABIC("ar",R.string.language_native_ar,R.string.language_native_ar),
+    KOREAN("ko",R.string.language_native_ko,R.string.language_native_ko),
+    JAPANESE("ja",R.string.language_native_ja,R.string.language_native_ja),
+    MANDARIN("zh",R.string.language_native_zh,R.string.language_native_zh);
 
 
     companion object {

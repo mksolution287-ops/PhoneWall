@@ -29,6 +29,11 @@
     <string name="language_native_en" translatable="false">English</string>
     <string name="language_native_hi" translatable="false">हिन्दी</string>
     <string name="language_native_es" translatable="false">Español</string>
+    <string name="language_native_de">German</string>
+    <string name="language_native_ar">Arabic</string>
+    <string name="language_native_ja">Japanese</string>
+    <string name="language_native_zh">Mandarin</string>
+    <string name="language_native_ko">Korean</string>
 
     <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
     <string name="onboarding_title_1">Stunning 4K walls, %1$s</string>
@@ -39,7 +44,7 @@
     <string name="onboarding_body_2">Browse themed sets — calm nature, deep space, bold abstracts — and save the ones you love.</string>
     <string name="onboarding_title_3">Apply it in %1$s</string>
     <string name="onboarding_highlight_3">one tap</string>
-    <string name="onboarding_body_3">Preview on your home and lock screen, then set it instantly — or let Lumora refresh it for you daily.</string>
+    <string name="onboarding_body_3">Preview on your home and lock screen, then set it instantly — or let PhoneWall refresh it for you daily.</string>
     <string name="onboarding_page_indicator">Page %1$d of %2$d</string>
     <string name="onboarding_badge_4k">4K</string>
     <string name="onboarding_badge_hdr">HDR</string>
@@ -98,7 +103,16 @@
     <string name="collection_city_desc">Skylines after dark</string>
     <string name="collection_mountains_title">High Peaks</string>
     <string name="collection_mountains_desc">Mountains above the clouds</string>
-
+    <string name="collection_animals_title">Animals</string>
+    <string name="collection_animals_desc">Adorable Animals</string>
+    <string name="collection_anime_title">Anime</string>
+    <string name="collection_anime_desc">Inside the Anime World</string>
+    <string name="collection_cars_title">Cars</string>
+    <string name="collection_cars_desc">Modern, Classic Collections</string>
+    <string name="collection_movies_title">Movies</string>
+    <string name="collection_movies_desc">Stunning Movies Collection</string>
+    <string name="collection_superhero_title">Superhero</string>
+    <string name="collection_superhero_desc">Saviour, Hope and Hero</string>
     <!-- Trending -->
     <string name="trending_subtitle">What everyone\'s setting</string>
     <string name="trending_title">Trending</string>
@@ -124,10 +138,10 @@
     <!-- Settings -->
     <string name="settings_subtitle">Make it yours</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_title">PhoneWall Pro</string>
     <string name="settings_pro_body">No ads, unlimited downloads and early access to new drops.</string>
     <string name="settings_pro_cta">Upgrade</string>
-    <string name="settings_pro_soon">Lumora Pro is coming soon.</string>
+    <string name="settings_pro_soon">PhoneWall Pro is coming soon.</string>
     <string name="settings_section_preferences">Preferences</string>
     <string name="settings_section_content">Content</string>
     <string name="settings_section_automation">Automation</string>
@@ -149,11 +163,11 @@
     <string name="settings_auto_change">Auto-change wallpaper</string>
     <string name="settings_auto_change_body">A fresh wallpaper every 24 hours</string>
     <string name="settings_auto_change_target">Apply to</string>
-    <string name="settings_rate">Rate Lumora</string>
+    <string name="settings_rate">Rate PhoneWall</string>
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_source">Wallpapers by Wallhaven</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/phonewall/home</string>
     <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
 
     <!-- Wallpaper targets -->
@@ -175,7 +189,7 @@
     <string name="msg_wallpaper_applying">Applying wallpaper…</string>
     <string name="msg_wallpaper_set">Wallpaper applied</string>
     <string name="msg_wallpaper_failed">Couldn\'t set the wallpaper. Try again.</string>
-    <string name="msg_download_started">Saving to Pictures/Lumora</string>
+    <string name="msg_download_started">Saving to Pictures/PhoneWall</string>
     <string name="msg_download_failed">Download failed. Try again.</string>
     <string name="msg_storage_permission">Storage permission is needed to save wallpapers on this device.</string>
 
@@ -199,7 +213,7 @@
     <string name="cd_set_wallpaper">Set as wallpaper</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_wallpaper">Wallpaper %1$s</string>
-    <string name="cd_logo">Lumora logo</string>
+    <string name="cd_logo">PhoneWall logo</string>
 
     <string name="preview_set_on">Set on %1$s</string>
     <string name="preview_set_both">Set on both screens</string>
@@ -222,7 +236,7 @@
     <string name="category_fashion">Fashion</string>
     <string name="preview_set_live">Set live wallpaper</string>
     <string name="msg_live_opened">Choose where to apply it</string>
-    <string name="live_wallpaper_description">Lumora live wallpaper</string>
+    <string name="live_wallpaper_description">PhoneWall live wallpaper</string>
 
     <string name="pixabay_url" translatable="false">https://pixabay.com</string>
     <string name="pixabay_attribution">Images and videos from Pixabay</string>

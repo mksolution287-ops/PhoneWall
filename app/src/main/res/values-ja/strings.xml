@@ -1,2 +1,248 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="app_name" translatable="false">PhoneWall</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">生き生きと感じる壁紙</string>
+    <string name="splash_loading">読み込み中</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">続ける</string>
+    <string name="action_next">次へ</string>
+    <string name="action_back">戻る</string>
+    <string name="action_skip">スキップ</string>
+    <string name="action_get_started">はじめる</string>
+    <string name="action_see_all">すべて見る</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_done">完了</string>
+    <string name="action_browse">壁紙を探す</string>
+
+    <!-- Language -->
+    <string name="language_step">ステップ 1 / 4</string>
+    <string name="language_title">言語を選択</string>
+    <string name="language_subtitle">設定からいつでも変更できます。</string>
+    <string name="language_search_hint">言語を検索</string>
+    <string name="language_name_en">英語</string>
+    <string name="language_name_hi">ヒンディー語</string>
+    <string name="language_name_es">スペイン語</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_hi" translatable="false">हिन्दी</string>
+    <string name="language_native_es" translatable="false">Español</string>
+    <string name="language_native_de">ドイツ語</string>
+    <string name="language_native_ar">アラビア語</string>
+    <string name="language_native_ja">日本語</string>
+    <string name="language_native_zh">中国語（普通話）</string>
+    <string name="language_native_ko">韓国語</string>
+
+    <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
+    <string name="onboarding_title_1">美しい4K壁紙を、%1$s</string>
+    <string name="onboarding_highlight_1">毎日厳選</string>
+    <string name="onboarding_body_1">どの画面でも鮮明に映るよう厳選された壁紙です。AMOLEDの深い黒から鮮やかなグラデーションまで。</string>
+    <string name="onboarding_title_2">あらゆる%1$sに合うコレクション</string>
+    <string name="onboarding_highlight_2">気分</string>
+    <string name="onboarding_body_2">落ち着いた自然、深い宇宙、大胆な抽象など、テーマ別セットを見てお気に入りを保存しましょう。</string>
+    <string name="onboarding_title_3">%1$sで適用</string>
+    <string name="onboarding_highlight_3">ワンタップ</string>
+    <string name="onboarding_body_3">ホーム画面とロック画面でプレビューしてすぐに設定。またはLumoraに毎日自動更新させましょう。</string>
+    <string name="onboarding_page_indicator">%1$d / %2$d ページ</string>
+    <string name="onboarding_badge_4k">4K</string>
+    <string name="onboarding_badge_hdr">HDR</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">ホーム</string>
+    <string name="nav_collections">コレクション</string>
+    <string name="nav_trending">トレンド</string>
+    <string name="nav_favorites">お気に入り</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">おはようございます</string>
+    <string name="home_greeting_afternoon">こんにちは</string>
+    <string name="home_greeting_evening">こんばんは</string>
+    <string name="home_title">発見</string>
+    <string name="home_search_hint">壁紙・色・雰囲気を検索</string>
+    <string name="home_wotd">今日の壁紙</string>
+    <string name="home_fresh_drops">新着</string>
+
+    <!-- Category chips -->
+    <string name="category_all">すべて</string>
+    <string name="category_abstract">抽象</string>
+    <string name="category_amoled">AMOLED</string>
+    <string name="category_nature">自然</string>
+    <string name="category_space">宇宙</string>
+    <string name="category_minimal">ミニマル</string>
+    <string name="category_city">都市</string>
+    <string name="category_cars">車</string>
+    <string name="category_anime">アニメ</string>
+
+    <!-- Wallhaven content categories -->
+    <string name="content_general">一般</string>
+    <string name="content_anime">アニメ</string>
+    <string name="content_people">人物</string>
+
+    <!-- Wallpaper meta -->
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="wallpaper_untitled">壁紙 %1$s</string>
+
+    <!-- Collections -->
+    <string name="collections_subtitle">厳選セット</string>
+    <string name="collections_title">コレクション</string>
+    <string name="collections_featured">おすすめ</string>
+    <string name="collection_amoled_title">ミッドナイト AMOLED</string>
+    <string name="collection_amoled_desc">バッテリーを節約する真の黒</string>
+    <string name="collection_nature_title">自然の中へ</string>
+    <string name="collection_nature_desc">森、頂、広がる水面</string>
+    <string name="collection_space_title">深い宇宙</string>
+    <string name="collection_space_desc">星雲、惑星、星空</string>
+    <string name="collection_neon_title">リキッドネオン</string>
+    <string name="collection_neon_desc">大胆で輝く抽象</string>
+    <string name="collection_minimal_title">砂漠の静けさ</string>
+    <string name="collection_minimal_desc">静かでミニマルな景色</string>
+    <string name="collection_city_title">シティライト</string>
+    <string name="collection_city_desc">夜のスカイライン</string>
+    <string name="collection_mountains_title">高い頂</string>
+    <string name="collection_mountains_desc">雲の上の山々</string>
+    <string name="collection_animals_title">動物</string>
+    <string name="collection_animals_desc">愛らしい動物たち</string>
+    <string name="collection_anime_title">アニメ</string>
+    <string name="collection_anime_desc">アニメの世界へ</string>
+    <string name="collection_cars_title">車</string>
+    <string name="collection_cars_desc">モダン＆クラシック</string>
+    <string name="collection_movies_title">映画</string>
+    <string name="collection_movies_desc">美しい映画コレクション</string>
+    <string name="collection_superhero_title">スーパーヒーロー</string>
+    <string name="collection_superhero_desc">救済、希望、ヒーロー</string>
+
+    <!-- Trending -->
+    <string name="trending_subtitle">みんなが設定しているもの</string>
+    <string name="trending_title">トレンド</string>
+    <string name="trending_today">今日</string>
+    <string name="trending_week">今週</string>
+    <string name="trending_month">今月</string>
+    <string name="trending_year">今年</string>
+    <string name="trending_hot">人気</string>
+    <string name="trending_set_now">今すぐ設定</string>
+    <string name="trending_rank">%1$02d</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">お気に入り</string>
+    <plurals name="favorites_count">
+        <item quantity="one">保存した壁紙 %1$d 枚</item>
+        <item quantity="other">保存した壁紙 %1$d 枚</item>
+    </plurals>
+    <string name="favorites_shuffle_title">お気に入りを自動シャッフル</string>
+    <string name="favorites_shuffle_body">お気に入りから自動で切り替え</string>
+    <string name="favorites_empty_title">まだお気に入りがありません</string>
+    <string name="favorites_empty_body">壁紙のハートをタップしてここに保存しましょう。</string>
+
+    <!-- Settings -->
+    <string name="settings_subtitle">自分好みに</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_body">広告なし、無制限ダウンロード、新作への早期アクセス。</string>
+    <string name="settings_pro_cta">アップグレード</string>
+    <string name="settings_pro_soon">Lumora Pro は近日公開予定です。</string>
+    <string name="settings_section_preferences">設定</string>
+    <string name="settings_section_content">コンテンツ</string>
+    <string name="settings_section_automation">自動化</string>
+    <string name="settings_section_about">情報</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="theme_system">システム設定に従う</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_light">ライト</string>
+    <string name="settings_categories">カテゴリ</string>
+    <string name="settings_categories_hint">少なくとも1つ選択</string>
+    <string name="settings_min_resolution">最低解像度</string>
+    <string name="resolution_any">すべて</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
+    <string name="resolution_qhd">QHD (2560×1440)</string>
+    <string name="resolution_uhd">4K (3840×2160)</string>
+    <string name="settings_portrait_only">縦向きのみ</string>
+    <string name="settings_portrait_only_body">画面に合う縦向き壁紙だけ表示</string>
+    <string name="settings_auto_change">壁紙を自動変更</string>
+    <string name="settings_auto_change_body">24時間ごとに新しい壁紙</string>
+    <string name="settings_auto_change_target">適用先</string>
+    <string name="settings_rate">Lumora を評価</string>
+    <string name="settings_privacy">プライバシーポリシー</string>
+    <string name="settings_source">壁紙提供：Wallhaven</string>
+    <string name="settings_version">バージョン %1$s</string>
+    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
+
+    <!-- Wallpaper targets -->
+    <string name="target_home">ホーム画面</string>
+    <string name="target_lock">ロック画面</string>
+    <string name="target_both">両方</string>
+
+    <!-- Detail -->
+    <string name="detail_set_wallpaper">壁紙に設定</string>
+    <string name="detail_set_on">壁紙を設定</string>
+    <string name="detail_download">ダウンロード</string>
+    <string name="detail_resolution">解像度</string>
+    <string name="detail_size">サイズ</string>
+    <string name="detail_views">閲覧数</string>
+    <string name="detail_saves">保存数</string>
+    <string name="detail_uploader">%1$s より</string>
+    <string name="detail_tags">タグ</string>
+    <string name="detail_palette">カラーパレット</string>
+    <string name="msg_wallpaper_applying">壁紙を適用中…</string>
+    <string name="msg_wallpaper_set">壁紙を設定しました</string>
+    <string name="msg_wallpaper_failed">壁紙を設定できませんでした。もう一度お試しください。</string>
+    <string name="msg_download_started">Pictures/Lumora に保存中</string>
+    <string name="msg_download_failed">ダウンロードに失敗しました。もう一度お試しください。</string>
+    <string name="msg_storage_permission">この端末に壁紙を保存するにはストレージの許可が必要です。</string>
+
+    <!-- Browse / search -->
+    <string name="browse_results_for">「%1$s」の検索結果</string>
+    <string name="empty_results_title">壁紙が見つかりません</string>
+    <string name="empty_results_body">別のキーワードで試してください。</string>
+
+    <!-- Errors -->
+    <string name="error_network">オフラインです。接続を確認してください。</string>
+    <string name="error_rate_limited">リクエストが多すぎます。1分後に再試行してください。</string>
+    <string name="error_unauthorized">Wallhaven APIキーが無効です。</string>
+    <string name="error_generic">問題が発生しました。</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">戻る</string>
+    <string name="cd_search">検索</string>
+    <string name="cd_clear_search">検索をクリア</string>
+    <string name="cd_favorite_add">お気に入りに追加</string>
+    <string name="cd_favorite_remove">お気に入りから削除</string>
+    <string name="cd_set_wallpaper">壁紙に設定</string>
+    <string name="cd_selected">選択中</string>
+    <string name="cd_wallpaper">壁紙 %1$s</string>
+    <string name="cd_logo">Lumora ロゴ</string>
+
+    <string name="preview_set_on">%1$s に設定</string>
+    <string name="preview_set_both">両方の画面に設定</string>
+    <string name="preview_hint">スワイプで画面切替 · タップでコントロール非表示</string>
+    <string name="preview_swipe_unlock">上にスワイプしてロック解除</string>
+    <string name="cd_close_preview">プレビューを閉じる</string>
+
+    <string name="pexels_url" translatable="false">https://www.pexels.com</string>
+    <string name="pexels_attribution">写真提供：Pexels</string>
+    <string name="detail_photo_by_pexels">%1$s による写真（Pexels）</string>
+
+    <string name="category_live">ライブ</string>
+    <string name="category_animals">動物</string>
+    <string name="category_travel">旅行</string>
+    <string name="category_architecture">建築</string>
+    <string name="category_food">フード</string>
+    <string name="category_sports">スポーツ</string>
+    <string name="category_science">科学</string>
+    <string name="category_music">音楽</string>
+    <string name="category_fashion">ファッション</string>
+    <string name="preview_set_live">ライブ壁紙に設定</string>
+    <string name="msg_live_opened">適用先を選択してください</string>
+    <string name="live_wallpaper_description">Lumora ライブ壁紙</string>
+
+    <string name="pixabay_url" translatable="false">https://pixabay.com</string>
+    <string name="pixabay_attribution">画像・動画提供：Pixabay</string>
+    <string name="detail_photo_by_pixabay">%1$s による写真（Pixabay）</string>
+    <string name="detail_video_by_pixabay">%1$s による動画（Pixabay）</string>
+
+    <string name="collections_empty">空のコレクション</string>
+</resources>

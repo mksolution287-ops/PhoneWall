@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import com.lumora.wallpapers.R
+import com.lumora.wallpapers.ads.LocalAds
+import com.lumora.wallpapers.ads.NativeAdSize
+import com.lumora.wallpapers.ads.NativeAdSlot
 import com.lumora.wallpapers.data.model.AppError
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.ui.common.asAppError
@@ -125,6 +129,11 @@ fun Wallpaper.tileRatio(): Float = aspectRatio.coerceIn(MIN_TILE_RATIO, MAX_TILE
 private const val MIN_TILE_RATIO = 0.46f
 private const val MAX_TILE_RATIO = 1.78f
 
+/**
+ * Native ads are mixed into the feed as full-width rows. Frequency and which sizes are allowed
+ * come from Remote Config (native_every_n_items, native_*_enabled); standard and large alternate.
+ * Set [showNativeAds] = false for screens that must stay ad-free (e.g. Favorites).
+ */
 @Composable
 fun PagedWallpaperGrid(
     wallpapers: LazyPagingItems<Wallpaper>,
@@ -134,8 +143,22 @@ fun PagedWallpaperGrid(
     modifier: Modifier = Modifier,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(Dimens.screenPadding),
+    showNativeAds: Boolean = true,
     header: (LazyStaggeredGridScope.() -> Unit)? = null,
 ) {
+    // --- native ad plan from Remote Config ---
+    val ads = LocalAds.current
+    val adConfig = ads?.config?.collectAsState()?.value
+    val adsReady = ads?.ready?.collectAsState()?.value ?: false
+    val adTypes = if (showNativeAds && adConfig != null && adsReady && adConfig.adsEnabled) {
+        listOfNotNull(
+            NativeAdSize.STANDARD.takeIf { adConfig.nativeStandardEnabled },
+            NativeAdSize.LARGE.takeIf { adConfig.nativeLargeEnabled },
+        )
+    } else emptyList()
+    val every = (adConfig?.nativeEveryNItems ?: 0L).toInt().coerceAtLeast(2)
+    val adsActive = adTypes.isNotEmpty()
+
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(2),
         state = state,
@@ -167,16 +190,34 @@ fun PagedWallpaperGrid(
             }
         }
 
-        items(count = wallpapers.itemCount, contentType = { "wallpaper" }) { index ->
-            val wallpaper = wallpapers[index]
-            if (wallpaper != null) {
-                WallpaperCard(
-                    wallpaper = wallpaper,
-                    isFavorite = wallpaper.id in favoriteIds,
-                    onClick = { onOpen(wallpaper) },
-                    onToggleFavorite = { onToggleFavorite(wallpaper) },
-                    modifier = Modifier.fillMaxWidth().aspectRatio(wallpaper.tileRatio()),
+        // One ad after every `every` wallpapers, never trailing at the very end of the list.
+        val count = wallpapers.itemCount
+        val total = if (adsActive && count > 0) count + (count - 1) / every else count
+        val isAd: (Int) -> Boolean = { pos -> adsActive && pos % (every + 1) == every }
+
+        items(
+            count = total,
+            span = { pos -> if (isAd(pos)) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane },
+            contentType = { pos -> if (isAd(pos)) "native_ad" else "wallpaper" },
+        ) { pos ->
+            if (isAd(pos)) {
+                val adNumber = pos / (every + 1)
+                NativeAdSlot(
+                    size = adTypes[adNumber % adTypes.size],
+                    modifier = Modifier.padding(vertical = Dimens.spaceXs),
                 )
+            } else {
+                val wallpaperIndex = if (adsActive) pos - pos / (every + 1) else pos
+                val wallpaper = wallpapers[wallpaperIndex]
+                if (wallpaper != null) {
+                    WallpaperCard(
+                        wallpaper = wallpaper,
+                        isFavorite = wallpaper.id in favoriteIds,
+                        onClick = { onOpen(wallpaper) },
+                        onToggleFavorite = { onToggleFavorite(wallpaper) },
+                        modifier = Modifier.fillMaxWidth().aspectRatio(wallpaper.tileRatio()),
+                    )
+                }
             }
         }
 

@@ -25,6 +25,7 @@ data class BrowseRoute(
     val live: Boolean = false,
     /** Tag searches use Wallhaven tag IDs, so they skip Pexels. */
     val wallhavenOnly: Boolean = false,
+    val collectionKey: String? = null
 )
 
 /** Carries enough to render instantly; full details load in the background. */

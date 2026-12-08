@@ -1,119 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="splash_tagline">वॉलपेपर जो जीवंत लगें</string>
+    <string name="app_name" translatable="false">PhoneWall</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">वॉलपेपर जो जीवंत लगते हैं</string>
     <string name="splash_loading">लोड हो रहा है</string>
 
+    <!-- Common actions -->
     <string name="action_continue">जारी रखें</string>
-    <string name="action_next">आगे</string>
-    <string name="action_back">पीछे</string>
+    <string name="action_next">अगला</string>
+    <string name="action_back">वापस</string>
     <string name="action_skip">छोड़ें</string>
     <string name="action_get_started">शुरू करें</string>
     <string name="action_see_all">सभी देखें</string>
-    <string name="action_retry">फिर कोशिश करें</string>
+    <string name="action_retry">फिर से कोशिश करें</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_done">हो गया</string>
-    <string name="action_browse">वॉलपेपर देखें</string>
+    <string name="action_browse">वॉलपेपर ब्राउज़ करें</string>
 
-    <string name="language_step">चरण 1 / 4</string>
+    <!-- Language -->
+    <string name="language_step">चरण 1 का 4</string>
     <string name="language_title">अपनी भाषा चुनें</string>
     <string name="language_subtitle">आप इसे कभी भी सेटिंग्स में बदल सकते हैं।</string>
     <string name="language_search_hint">भाषा खोजें</string>
     <string name="language_name_en">अंग्रेज़ी</string>
     <string name="language_name_hi">हिन्दी</string>
-    <string name="language_name_es">स्पैनिश</string>
+    <string name="language_name_es">स्पेनिश</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_hi" translatable="false">हिन्दी</string>
+    <string name="language_native_es" translatable="false">Español</string>
+    <string name="language_native_de">जर्मन</string>
+    <string name="language_native_ar">अरबी</string>
+    <string name="language_native_ja">जापानी</string>
+    <string name="language_native_zh">मैंडरिन</string>
+    <string name="language_native_ko">कोरियाई</string>
 
+    <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
     <string name="onboarding_title_1">शानदार 4K वॉलपेपर, %1$s</string>
-    <string name="onboarding_highlight_1">रोज़ चुने हुए</string>
-    <string name="onboarding_body_1">हर वॉलपेपर किसी भी स्क्रीन पर साफ़ दिखने के लिए चुना गया है — गहरे AMOLED काले से लेकर चटक ग्रेडिएंट तक।</string>
-    <string name="onboarding_title_2">हर %1$s के लिए एक कलेक्शन</string>
+    <string name="onboarding_highlight_1">रोजाना चुने गए</string>
+    <string name="onboarding_body_1">हर वॉलपेपर किसी भी स्क्रीन पर साफ-सुथरे विवरण के लिए चुना गया है — AMOLED ब्लैक से लेकर जीवंत ग्रेडिएंट तक।</string>
+    <string name="onboarding_title_2">हर %1$s के लिए एक संग्रह</string>
     <string name="onboarding_highlight_2">मूड</string>
-    <string name="onboarding_body_2">थीम वाले सेट देखें — शांत प्रकृति, गहरा अंतरिक्ष, बोल्ड एब्स्ट्रैक्ट — और पसंदीदा सहेजें।</string>
-    <string name="onboarding_title_3">%1$s में लगाएँ</string>
+    <string name="onboarding_body_2">थीम वाले सेट ब्राउज़ करें — शांत प्रकृति, गहरा अंतरिक्ष, बोल्ड एब्स्ट्रैक्ट — और जिन्हें आप पसंद करें उन्हें सेव करें।</string>
+    <string name="onboarding_title_3">इसे %1$s में लगाएँ</string>
     <string name="onboarding_highlight_3">एक टैप</string>
-    <string name="onboarding_body_3">होम और लॉक स्क्रीन पर देखें, फिर तुरंत लगाएँ — या Lumora को रोज़ बदलने दें।</string>
-    <string name="onboarding_page_indicator">पेज %1$d / %2$d</string>
+    <string name="onboarding_body_3">होम और लॉक स्क्रीन पर प्रीव्यू करें, फिर तुरंत सेट करें — या Lumora को रोजाना बदलने दें।</string>
+    <string name="onboarding_page_indicator">पेज %1$d का %2$d</string>
     <string name="onboarding_badge_4k">4K</string>
     <string name="onboarding_badge_hdr">HDR</string>
 
+    <!-- Navigation -->
     <string name="nav_home">होम</string>
-    <string name="nav_collections">कलेक्शन</string>
+    <string name="nav_collections">संग्रह</string>
     <string name="nav_trending">ट्रेंडिंग</string>
     <string name="nav_favorites">पसंदीदा</string>
     <string name="nav_settings">सेटिंग्स</string>
 
+    <!-- Home -->
     <string name="home_greeting_morning">सुप्रभात</string>
-    <string name="home_greeting_afternoon">नमस्ते</string>
+    <string name="home_greeting_afternoon">नमस्कार</string>
     <string name="home_greeting_evening">शुभ संध्या</string>
     <string name="home_title">खोजें</string>
     <string name="home_search_hint">वॉलपेपर, रंग, मूड खोजें</string>
     <string name="home_wotd">आज का वॉलपेपर</string>
     <string name="home_fresh_drops">नए वॉलपेपर</string>
 
+    <!-- Category chips -->
     <string name="category_all">सभी</string>
-    <string name="category_abstract">एब्स्ट्रैक्ट</string>
+    <string name="category_abstract">अमूर्त</string>
     <string name="category_amoled">AMOLED</string>
     <string name="category_nature">प्रकृति</string>
     <string name="category_space">अंतरिक्ष</string>
     <string name="category_minimal">मिनिमल</string>
     <string name="category_city">शहर</string>
     <string name="category_cars">कारें</string>
-    <string name="category_anime">एनीमे</string>
+    <string name="category_anime">एनिमे</string>
 
+    <!-- Wallhaven content categories -->
     <string name="content_general">सामान्य</string>
-    <string name="content_anime">एनीमे</string>
+    <string name="content_anime">एनिमे</string>
     <string name="content_people">लोग</string>
 
+    <!-- Wallpaper meta -->
     <string name="meta_separator">%1$s · %2$s</string>
     <string name="wallpaper_untitled">वॉलपेपर %1$s</string>
 
-    <string name="collections_subtitle">चुने हुए सेट</string>
-    <string name="collections_title">कलेक्शन</string>
+    <!-- Collections -->
+    <string name="collections_subtitle">चयनित सेट</string>
+    <string name="collections_title">संग्रह</string>
     <string name="collections_featured">विशेष</string>
     <string name="collection_amoled_title">मिडनाइट AMOLED</string>
-    <string name="collection_amoled_desc">गहरे काले वॉलपेपर जो बैटरी बचाएँ</string>
+    <string name="collection_amoled_desc">सच्चा काला वॉलपेपर जो बैटरी बचाता है</string>
     <string name="collection_nature_title">जंगल की ओर</string>
-    <string name="collection_nature_desc">जंगल, पहाड़ और खुला पानी</string>
+    <string name="collection_nature_desc">जंगल, चोटियाँ और खुला पानी</string>
     <string name="collection_space_title">गहरा अंतरिक्ष</string>
-    <string name="collection_space_desc">नेबुला, ग्रह और तारे</string>
+    <string name="collection_space_desc">नेबुला, ग्रह और तारों के क्षेत्र</string>
     <string name="collection_neon_title">लिक्विड नियॉन</string>
-    <string name="collection_neon_desc">बोल्ड, चमकते एब्स्ट्रैक्ट</string>
-    <string name="collection_minimal_title">शांत रेगिस्तान</string>
+    <string name="collection_neon_desc">बोल्ड, चमकदार अमूर्त</string>
+    <string name="collection_minimal_title">रेगिस्तानी शांति</string>
     <string name="collection_minimal_desc">शांत, मिनिमल दृश्य</string>
     <string name="collection_city_title">शहर की रोशनी</string>
-    <string name="collection_city_desc">रात में स्काईलाइन</string>
+    <string name="collection_city_desc">अँधेरे के बाद स्काईलाइन</string>
     <string name="collection_mountains_title">ऊँची चोटियाँ</string>
     <string name="collection_mountains_desc">बादलों के ऊपर पहाड़</string>
+    <string name="collection_animals_title">जानवर</string>
+    <string name="collection_animals_desc">प्यारे जानवर</string>
+    <string name="collection_anime_title">एनिमे</string>
+    <string name="collection_anime_desc">एनिमे की दुनिया के अंदर</string>
+    <string name="collection_cars_title">कारें</string>
+    <string name="collection_cars_desc">आधुनिक और क्लासिक संग्रह</string>
+    <string name="collection_movies_title">फिल्में</string>
+    <string name="collection_movies_desc">शानदार फिल्म संग्रह</string>
+    <string name="collection_superhero_title">सुपरहीरो</string>
+    <string name="collection_superhero_desc">रक्षक, आशा और हीरो</string>
 
-    <string name="trending_subtitle">सब क्या लगा रहे हैं</string>
+    <!-- Trending -->
+    <string name="trending_subtitle">जो सब लगा रहे हैं</string>
     <string name="trending_title">ट्रेंडिंग</string>
     <string name="trending_today">आज</string>
-    <string name="trending_week">इस हफ़्ते</string>
+    <string name="trending_week">इस सप्ताह</string>
     <string name="trending_month">इस महीने</string>
     <string name="trending_year">इस साल</string>
     <string name="trending_hot">हॉट</string>
-    <string name="trending_set_now">अभी लगाएँ</string>
+    <string name="trending_set_now">अभी सेट करें</string>
     <string name="trending_rank">%1$02d</string>
 
+    <!-- Favorites -->
     <string name="favorites_title">पसंदीदा</string>
     <plurals name="favorites_count">
-        <item quantity="one">%1$d सहेजा गया वॉलपेपर</item>
-        <item quantity="other">%1$d सहेजे गए वॉलपेपर</item>
+        <item quantity="one">%1$d सेव किया गया वॉलपेपर</item>
+        <item quantity="other">%1$d सेव किए गए वॉलपेपर</item>
     </plurals>
-    <string name="favorites_shuffle_title">पसंदीदा शफ़ल करें</string>
-    <string name="favorites_shuffle_body">ऑटो-बदलाव आपके पसंदीदा से चुनेगा</string>
+    <string name="favorites_shuffle_title">पसंदीदा ऑटो-शफल</string>
+    <string name="favorites_shuffle_body">अपने पसंदीदा से ऑटो-चेंज</string>
     <string name="favorites_empty_title">अभी कोई पसंदीदा नहीं</string>
-    <string name="favorites_empty_body">किसी भी वॉलपेपर पर दिल टैप करके यहाँ सहेजें।</string>
+    <string name="favorites_empty_body">किसी भी वॉलपेपर पर दिल टैप करके यहाँ सेव करें।</string>
 
+    <!-- Settings -->
     <string name="settings_subtitle">इसे अपना बनाएँ</string>
     <string name="settings_title">सेटिंग्स</string>
     <string name="settings_pro_title">Lumora Pro</string>
-    <string name="settings_pro_body">कोई विज्ञापन नहीं, असीमित डाउनलोड और नए वॉलपेपर पहले।</string>
+    <string name="settings_pro_body">बिना विज्ञापन, असीमित डाउनलोड और नए ड्रॉप्स तक जल्दी पहुँच।</string>
     <string name="settings_pro_cta">अपग्रेड करें</string>
     <string name="settings_pro_soon">Lumora Pro जल्द आ रहा है।</string>
-    <string name="settings_section_preferences">पसंद</string>
+    <string name="settings_section_preferences">प्राथमिकताएँ</string>
     <string name="settings_section_content">सामग्री</string>
     <string name="settings_section_automation">ऑटोमेशन</string>
-    <string name="settings_section_about">जानकारी</string>
+    <string name="settings_section_about">के बारे में</string>
     <string name="settings_language">भाषा</string>
     <string name="settings_theme">थीम</string>
     <string name="theme_system">सिस्टम डिफ़ॉल्ट</string>
@@ -123,56 +156,93 @@
     <string name="settings_categories_hint">कम से कम एक चुनें</string>
     <string name="settings_min_resolution">न्यूनतम रिज़ॉल्यूशन</string>
     <string name="resolution_any">कोई भी</string>
-    <string name="resolution_fhd">फ़ुल HD (1920×1080)</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
     <string name="resolution_qhd">QHD (2560×1440)</string>
     <string name="resolution_uhd">4K (3840×2160)</string>
-    <string name="settings_portrait_only">केवल फ़ोन आकार</string>
-    <string name="settings_portrait_only_body">आपकी स्क्रीन पर फ़िट होने वाले पोर्ट्रेट वॉलपेपर</string>
-    <string name="settings_auto_change">वॉलपेपर अपने-आप बदलें</string>
+    <string name="settings_portrait_only">केवल पोर्ट्रेट</string>
+    <string name="settings_portrait_only_body">आपकी स्क्रीन के अनुकूल पोर्ट्रेट वॉलपेपर दिखाएँ</string>
+    <string name="settings_auto_change">वॉलपेपर ऑटो-चेंज</string>
     <string name="settings_auto_change_body">हर 24 घंटे में नया वॉलपेपर</string>
-    <string name="settings_auto_change_target">कहाँ लगाएँ</string>
-    <string name="settings_rate">Lumora को रेट करें</string>
+    <string name="settings_auto_change_target">लागू करें</string>
+    <string name="settings_rate">Lumora रेट करें</string>
     <string name="settings_privacy">गोपनीयता नीति</string>
-    <string name="settings_source">वॉलपेपर Wallhaven से</string>
+    <string name="settings_source">वॉलपेपर Wallhaven द्वारा</string>
     <string name="settings_version">संस्करण %1$s</string>
+    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
 
+    <!-- Wallpaper targets -->
     <string name="target_home">होम स्क्रीन</string>
     <string name="target_lock">लॉक स्क्रीन</string>
     <string name="target_both">दोनों</string>
 
-    <string name="detail_set_wallpaper">वॉलपेपर लगाएँ</string>
-    <string name="detail_set_on">वॉलपेपर यहाँ लगाएँ</string>
+    <!-- Detail -->
+    <string name="detail_set_wallpaper">वॉलपेपर सेट करें</string>
+    <string name="detail_set_on">वॉलपेपर सेट करें</string>
     <string name="detail_download">डाउनलोड</string>
     <string name="detail_resolution">रिज़ॉल्यूशन</string>
     <string name="detail_size">आकार</string>
-    <string name="detail_views">व्यू</string>
-    <string name="detail_saves">सेव</string>
-    <string name="detail_uploader">%1$s द्वारा</string>
-    <string name="detail_tags">टैग</string>
-    <string name="detail_palette">रंग</string>
-    <string name="msg_wallpaper_applying">वॉलपेपर लगाया जा रहा है…</string>
-    <string name="msg_wallpaper_set">वॉलपेपर लग गया</string>
-    <string name="msg_wallpaper_failed">वॉलपेपर नहीं लग सका। फिर कोशिश करें।</string>
-    <string name="msg_download_started">Pictures/Lumora में सहेजा जा रहा है</string>
-    <string name="msg_download_failed">डाउनलोड विफल रहा। फिर कोशिश करें।</string>
-    <string name="msg_storage_permission">इस डिवाइस पर वॉलपेपर सहेजने के लिए स्टोरेज अनुमति चाहिए।</string>
+    <string name="detail_views">व्यूज</string>
+    <string name="detail_saves">सेव्स</string>
+    <string name="detail_uploader">द्वारा %1$s</string>
+    <string name="detail_tags">टैग्स</string>
+    <string name="detail_palette">पैलेट</string>
+    <string name="msg_wallpaper_applying">वॉलपेपर लागू हो रहा है…</string>
+    <string name="msg_wallpaper_set">वॉलपेपर लागू हो गया</string>
+    <string name="msg_wallpaper_failed">वॉलपेपर सेट नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="msg_download_started">Pictures/Lumora में सेव हो रहा है</string>
+    <string name="msg_download_failed">डाउनलोड विफल। फिर से कोशिश करें।</string>
+    <string name="msg_storage_permission">इस डिवाइस पर वॉलपेपर सेव करने के लिए स्टोरेज अनुमति आवश्यक है।</string>
 
+    <!-- Browse / search -->
     <string name="browse_results_for">“%1$s” के परिणाम</string>
     <string name="empty_results_title">कोई वॉलपेपर नहीं मिला</string>
-    <string name="empty_results_body">कोई दूसरा शब्द आज़माएँ।</string>
+    <string name="empty_results_body">दूसरा कीवर्ड आज़माएँ।</string>
 
+    <!-- Errors -->
     <string name="error_network">आप ऑफ़लाइन हैं। अपना कनेक्शन जाँचें।</string>
-    <string name="error_rate_limited">बहुत ज़्यादा अनुरोध। एक मिनट बाद कोशिश करें।</string>
-    <string name="error_unauthorized">आपकी Wallhaven API key अमान्य है।</string>
+    <string name="error_rate_limited">बहुत सारे अनुरोध। एक मिनट बाद फिर कोशिश करें।</string>
+    <string name="error_unauthorized">आपकी Wallhaven API कुंजी अमान्य है।</string>
     <string name="error_generic">कुछ गलत हो गया।</string>
 
-    <string name="cd_back">पीछे</string>
+    <!-- Accessibility -->
+    <string name="cd_back">वापस</string>
     <string name="cd_search">खोजें</string>
     <string name="cd_clear_search">खोज साफ़ करें</string>
     <string name="cd_favorite_add">पसंदीदा में जोड़ें</string>
     <string name="cd_favorite_remove">पसंदीदा से हटाएँ</string>
-    <string name="cd_set_wallpaper">वॉलपेपर के रूप में लगाएँ</string>
-    <string name="cd_selected">चुना गया</string>
+    <string name="cd_set_wallpaper">वॉलपेपर के रूप में सेट करें</string>
+    <string name="cd_selected">चयनित</string>
     <string name="cd_wallpaper">वॉलपेपर %1$s</string>
     <string name="cd_logo">Lumora लोगो</string>
+
+    <string name="preview_set_on">%1$s पर सेट करें</string>
+    <string name="preview_set_both">दोनों स्क्रीन पर सेट करें</string>
+    <string name="preview_hint">स्क्रीन बदलने के लिए स्वाइप करें · कंट्रोल छिपाने के लिए टैप करें</string>
+    <string name="preview_swipe_unlock">अनलॉक करने के लिए ऊपर स्वाइप करें</string>
+    <string name="cd_close_preview">प्रीव्यू बंद करें</string>
+
+    <string name="pexels_url" translatable="false">https://www.pexels.com</string>
+    <string name="pexels_attribution">फोटो Pexels द्वारा प्रदान की गईं</string>
+    <string name="detail_photo_by_pexels">%1$s द्वारा Pexels पर फोटो</string>
+
+    <string name="category_live">लाइव</string>
+    <string name="category_animals">जानवर</string>
+    <string name="category_travel">यात्रा</string>
+    <string name="category_architecture">वास्तुकला</string>
+    <string name="category_food">भोजन</string>
+    <string name="category_sports">खेल</string>
+    <string name="category_science">विज्ञान</string>
+    <string name="category_music">संगीत</string>
+    <string name="category_fashion">फैशन</string>
+    <string name="preview_set_live">लाइव वॉलपेपर सेट करें</string>
+    <string name="msg_live_opened">इसे कहाँ लागू करना है चुनें</string>
+    <string name="live_wallpaper_description">Lumora लाइव वॉलपेपर</string>
+
+    <string name="pixabay_url" translatable="false">https://pixabay.com</string>
+    <string name="pixabay_attribution">छवियाँ और वीडियो Pixabay से</string>
+    <string name="detail_photo_by_pixabay">%1$s द्वारा Pixabay पर फोटो</string>
+    <string name="detail_video_by_pixabay">%1$s द्वारा Pixabay पर वीडियो</string>
+
+    <string name="collections_empty">खाली संग्रह</string>
 </resources>

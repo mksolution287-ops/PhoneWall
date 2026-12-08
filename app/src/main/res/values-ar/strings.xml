@@ -1,2 +1,248 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">PhoneWall</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">خلفيات تبدو حية</string>
+    <string name="splash_loading">جاري التحميل</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">متابعة</string>
+    <string name="action_next">التالي</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_skip">تخطي</string>
+    <string name="action_get_started">ابدأ الآن</string>
+    <string name="action_see_all">عرض الكل</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_browse">تصفح الخلفيات</string>
+
+    <!-- Language -->
+    <string name="language_step">الخطوة 1 من 4</string>
+    <string name="language_title">اختر لغتك</string>
+    <string name="language_subtitle">يمكنك تغييرها في أي وقت من الإعدادات.</string>
+    <string name="language_search_hint">البحث عن لغة</string>
+    <string name="language_name_en">الإنجليزية</string>
+    <string name="language_name_hi">الهندية</string>
+    <string name="language_name_es">الإسبانية</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_hi" translatable="false">हिन्दी</string>
+    <string name="language_native_es" translatable="false">Español</string>
+    <string name="language_native_de">الألمانية</string>
+    <string name="language_native_ar">العربية</string>
+    <string name="language_native_ja">اليابانية</string>
+    <string name="language_native_zh">الماندرين</string>
+    <string name="language_native_ko">الكورية</string>
+
+    <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
+    <string name="onboarding_title_1">خلفيات 4K مذهلة، %1$s</string>
+    <string name="onboarding_highlight_1">مختارة يوميًا</string>
+    <string name="onboarding_body_1">كل خلفية مختارة بعناية لتفاصيل حادة على أي شاشة — من الأسود النقي لشاشات AMOLED إلى التدرجات الزاهية.</string>
+    <string name="onboarding_title_2">مجموعة لكل %1$s</string>
+    <string name="onboarding_highlight_2">مزاج</string>
+    <string name="onboarding_body_2">تصفح مجموعات موضوعية — طبيعة هادئة، فضاء عميق، تجريدات جريئة — واحفظ ما تحب.</string>
+    <string name="onboarding_title_3">طبقها بـ %1$s</string>
+    <string name="onboarding_highlight_3">لمسة واحدة</string>
+    <string name="onboarding_body_3">معاينة على الشاشة الرئيسية وشاشة القفل، ثم تعيينها فورًا — أو دع Lumora يجددها لك يوميًا.</string>
+    <string name="onboarding_page_indicator">الصفحة %1$d من %2$d</string>
+    <string name="onboarding_badge_4k">4K</string>
+    <string name="onboarding_badge_hdr">HDR</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_collections">المجموعات</string>
+    <string name="nav_trending">الأكثر رواجًا</string>
+    <string name="nav_favorites">المفضلة</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_afternoon">مساء الخير</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="home_title">اكتشف</string>
+    <string name="home_search_hint">ابحث عن خلفيات، ألوان، أمزجة</string>
+    <string name="home_wotd">خلفية اليوم</string>
+    <string name="home_fresh_drops">إصدارات جديدة</string>
+
+    <!-- Category chips -->
+    <string name="category_all">الكل</string>
+    <string name="category_abstract">تجريدي</string>
+    <string name="category_amoled">AMOLED</string>
+    <string name="category_nature">طبيعة</string>
+    <string name="category_space">فضاء</string>
+    <string name="category_minimal">بسيط</string>
+    <string name="category_city">مدينة</string>
+    <string name="category_cars">سيارات</string>
+    <string name="category_anime">أنمي</string>
+
+    <!-- Wallhaven content categories -->
+    <string name="content_general">عام</string>
+    <string name="content_anime">أنمي</string>
+    <string name="content_people">أشخاص</string>
+
+    <!-- Wallpaper meta -->
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="wallpaper_untitled">خلفية %1$s</string>
+
+    <!-- Collections -->
+    <string name="collections_subtitle">مجموعات مختارة</string>
+    <string name="collections_title">المجموعات</string>
+    <string name="collections_featured">مميزة</string>
+    <string name="collection_amoled_title">منتصف الليل AMOLED</string>
+    <string name="collection_amoled_desc">خلفيات سوداء نقية توفر البطارية</string>
+    <string name="collection_nature_title">في البرية</string>
+    <string name="collection_nature_desc">غابات وقمم ومياه مفتوحة</string>
+    <string name="collection_space_title">الفضاء العميق</string>
+    <string name="collection_space_desc">سديم وكواكب وحقول نجوم</string>
+    <string name="collection_neon_title">نيون سائل</string>
+    <string name="collection_neon_desc">تجريدات جريئة ومتوهجة</string>
+    <string name="collection_minimal_title">هدوء الصحراء</string>
+    <string name="collection_minimal_desc">مشاهد هادئة وبسيطة</string>
+    <string name="collection_city_title">أضواء المدينة</string>
+    <string name="collection_city_desc">أفق المدن بعد الظلام</string>
+    <string name="collection_mountains_title">القمم العالية</string>
+    <string name="collection_mountains_desc">جبال فوق السحاب</string>
+    <string name="collection_animals_title">حيوانات</string>
+    <string name="collection_animals_desc">حيوانات لطيفة</string>
+    <string name="collection_anime_title">أنمي</string>
+    <string name="collection_anime_desc">داخل عالم الأنمي</string>
+    <string name="collection_cars_title">سيارات</string>
+    <string name="collection_cars_desc">مجموعات حديثة وكلاسيكية</string>
+    <string name="collection_movies_title">أفلام</string>
+    <string name="collection_movies_desc">مجموعة أفلام مذهلة</string>
+    <string name="collection_superhero_title">أبطال خارقون</string>
+    <string name="collection_superhero_desc">منقذون وأمل وأبطال</string>
+
+    <!-- Trending -->
+    <string name="trending_subtitle">ما يضعه الجميع</string>
+    <string name="trending_title">الأكثر رواجًا</string>
+    <string name="trending_today">اليوم</string>
+    <string name="trending_week">هذا الأسبوع</string>
+    <string name="trending_month">هذا الشهر</string>
+    <string name="trending_year">هذا العام</string>
+    <string name="trending_hot">ساخن</string>
+    <string name="trending_set_now">تعيين الآن</string>
+    <string name="trending_rank">%1$02d</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">المفضلة</string>
+    <plurals name="favorites_count" tools:ignore="MissingQuantity">
+        <item quantity="one">خلفية محفوظة واحدة (%1$d)</item>
+        <item quantity="other">%1$d خلفيات محفوظة</item>
+    </plurals>
+    <string name="favorites_shuffle_title">خلط المفضلة تلقائيًا</string>
+    <string name="favorites_shuffle_body">تغيير تلقائي من مفضلاتك</string>
+    <string name="favorites_empty_title">لا توجد مفضلات بعد</string>
+    <string name="favorites_empty_body">اضغط على القلب في أي خلفية لحفظها هنا.</string>
+
+    <!-- Settings -->
+    <string name="settings_subtitle">اجعلها على طريقتك</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_body">بدون إعلانات، تنزيلات غير محدودة والوصول المبكر للإصدارات الجديدة.</string>
+    <string name="settings_pro_cta">الترقية</string>
+    <string name="settings_pro_soon">Lumora Pro قادم قريبًا.</string>
+    <string name="settings_section_preferences">التفضيلات</string>
+    <string name="settings_section_content">المحتوى</string>
+    <string name="settings_section_automation">الأتمتة</string>
+    <string name="settings_section_about">حول</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_theme">السمة</string>
+    <string name="theme_system">افتراضي النظام</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="settings_categories">الفئات</string>
+    <string name="settings_categories_hint">اختر واحدة على الأقل</string>
+    <string name="settings_min_resolution">الحد الأدنى للدقة</string>
+    <string name="resolution_any">أي</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
+    <string name="resolution_qhd">QHD (2560×1440)</string>
+    <string name="resolution_uhd">4K (3840×2160)</string>
+    <string name="settings_portrait_only">عمودي فقط</string>
+    <string name="settings_portrait_only_body">عرض خلفيات عمودية تناسب شاشتك</string>
+    <string name="settings_auto_change">تغيير الخلفية تلقائيًا</string>
+    <string name="settings_auto_change_body">خلفية جديدة كل 24 ساعة</string>
+    <string name="settings_auto_change_target">تطبيق على</string>
+    <string name="settings_rate">قيّم Lumora</string>
+    <string name="settings_privacy">سياسة الخصوصية</string>
+    <string name="settings_source">خلفيات من Wallhaven</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
+
+    <!-- Wallpaper targets -->
+    <string name="target_home">الشاشة الرئيسية</string>
+    <string name="target_lock">شاشة القفل</string>
+    <string name="target_both">كلاهما</string>
+
+    <!-- Detail -->
+    <string name="detail_set_wallpaper">تعيين خلفية</string>
+    <string name="detail_set_on">تعيين الخلفية على</string>
+    <string name="detail_download">تنزيل</string>
+    <string name="detail_resolution">الدقة</string>
+    <string name="detail_size">الحجم</string>
+    <string name="detail_views">المشاهدات</string>
+    <string name="detail_saves">الحفظ</string>
+    <string name="detail_uploader">بواسطة %1$s</string>
+    <string name="detail_tags">الوسوم</string>
+    <string name="detail_palette">لوحة الألوان</string>
+    <string name="msg_wallpaper_applying">جاري تطبيق الخلفية…</string>
+    <string name="msg_wallpaper_set">تم تطبيق الخلفية</string>
+    <string name="msg_wallpaper_failed">تعذر تعيين الخلفية. حاول مرة أخرى.</string>
+    <string name="msg_download_started">جاري الحفظ في Pictures/Lumora</string>
+    <string name="msg_download_failed">فشل التنزيل. حاول مرة أخرى.</string>
+    <string name="msg_storage_permission">يلزم إذن التخزين لحفظ الخلفيات على هذا الجهاز.</string>
+
+    <!-- Browse / search -->
+    <string name="browse_results_for">نتائج البحث عن “%1$s”</string>
+    <string name="empty_results_title">لم يتم العثور على خلفيات</string>
+    <string name="empty_results_body">جرب كلمة مفتاحية أخرى.</string>
+
+    <!-- Errors -->
+    <string name="error_network">أنت غير متصل. تحقق من اتصالك.</string>
+    <string name="error_rate_limited">طلبات كثيرة جدًا. حاول مرة أخرى بعد دقيقة.</string>
+    <string name="error_unauthorized">مفتاح واجهة برمجة تطبيقات Wallhaven غير صالح.</string>
+    <string name="error_generic">حدث خطأ ما.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">رجوع</string>
+    <string name="cd_search">بحث</string>
+    <string name="cd_clear_search">مسح البحث</string>
+    <string name="cd_favorite_add">إضافة إلى المفضلة</string>
+    <string name="cd_favorite_remove">إزالة من المفضلة</string>
+    <string name="cd_set_wallpaper">تعيين كخلفية</string>
+    <string name="cd_selected">محدد</string>
+    <string name="cd_wallpaper">خلفية %1$s</string>
+    <string name="cd_logo">شعار Lumora</string>
+
+    <string name="preview_set_on">تعيين على %1$s</string>
+    <string name="preview_set_both">تعيين على كلا الشاشتين</string>
+    <string name="preview_hint">اسحب للتبديل بين الشاشات · اضغط لإخفاء عناصر التحكم</string>
+    <string name="preview_swipe_unlock">اسحب للأعلى لفتح القفل</string>
+    <string name="cd_close_preview">إغلاق المعاينة</string>
+
+    <string name="pexels_url" translatable="false">https://www.pexels.com</string>
+    <string name="pexels_attribution">الصور مقدمة من Pexels</string>
+    <string name="detail_photo_by_pexels">صورة بواسطة %1$s على Pexels</string>
+
+    <string name="category_live">حية</string>
+    <string name="category_animals">حيوانات</string>
+    <string name="category_travel">سفر</string>
+    <string name="category_architecture">عمارة</string>
+    <string name="category_food">طعام</string>
+    <string name="category_sports">رياضة</string>
+    <string name="category_science">علوم</string>
+    <string name="category_music">موسيقى</string>
+    <string name="category_fashion">أزياء</string>
+    <string name="preview_set_live">تعيين خلفية حية</string>
+    <string name="msg_live_opened">اختر أين تريد تطبيقها</string>
+    <string name="live_wallpaper_description">خلفية حية من Lumora</string>
+
+    <string name="pixabay_url" translatable="false">https://pixabay.com</string>
+    <string name="pixabay_attribution">صور ومقاطع فيديو من Pixabay</string>
+    <string name="detail_photo_by_pixabay">صورة بواسطة %1$s على Pixabay</string>
+    <string name="detail_video_by_pixabay">فيديو بواسطة %1$s على Pixabay</string>
+
+    <string name="collections_empty">مجموعة فارغة</string>
+</resources>

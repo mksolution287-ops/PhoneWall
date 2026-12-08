@@ -41,6 +41,9 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.lumora.wallpapers.R
+import com.lumora.wallpapers.analytics.AppAnalytics
+import com.lumora.wallpapers.analytics.Ev
+import com.lumora.wallpapers.analytics.Prm
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.TopRange
@@ -114,6 +117,7 @@ enum class HomeCategory(
 class HomeViewModel(
     private val repository: WallpaperRepository,
     private val preferences: UserPreferencesRepository,
+    private val analytics: AppAnalytics,
 ) : ViewModel() {
 
     private val _category = MutableStateFlow(HomeCategory.ALL)
@@ -144,7 +148,10 @@ class HomeViewModel(
 
     fun selectCategory(category: HomeCategory) {
         _category.value = category
+        analytics.log(Ev.CATEGORY_OPEN, Prm.CATEGORY to category.name.lowercase(), Prm.SOURCE to "home_chip")
     }
+
+    fun onSearch(term: String) = analytics.search(term)
 
     fun loadWallpaperOfDay() {
         viewModelScope.launch {
@@ -157,11 +164,13 @@ class HomeViewModel(
     }
 
     fun toggleFavorite(wallpaper: Wallpaper) {
-        viewModelScope.launch { repository.setFavorite(wallpaper, wallpaper.id !in favoriteIds.value) }
+        val add = wallpaper.id !in favoriteIds.value
+        analytics.favorite(wallpaper.id, add)
+        viewModelScope.launch { repository.setFavorite(wallpaper, add) }
     }
 
     companion object {
-        val Factory = lumoraViewModelFactory { c, _ -> HomeViewModel(c.repository, c.preferences) }
+        val Factory = lumoraViewModelFactory { c, _ -> HomeViewModel(c.repository, c.preferences, c.analytics) }
     }
 }
 
@@ -204,7 +213,10 @@ fun HomeScreen(
                     onValueChange = { search = it },
                     placeholder = stringResource(R.string.home_search_hint),
                     onSearch = {
-                        if (search.isNotBlank()) onBrowse(BrowseRoute(title = resultsTitle, query = search.trim()))
+                        if (search.isNotBlank()) {
+                            viewModel.onSearch(search.trim())
+                            onBrowse(BrowseRoute(title = resultsTitle, query = search.trim()))
+                        }
                     },
                 )
                 ChipRow(

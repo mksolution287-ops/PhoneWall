@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.toRoute
 import coil3.compose.AsyncImage
 import com.lumora.wallpapers.R
+import com.lumora.wallpapers.ads.AdsManager
+import com.lumora.wallpapers.ads.BannerAd
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.Tag
 import com.lumora.wallpapers.data.model.Wallpaper
@@ -90,6 +94,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
+import com.lumora.wallpapers.ads.LocalAds
 
 class DetailViewModel(
     route: DetailRoute,
@@ -178,11 +183,19 @@ fun DetailScreen(
     var showPreview by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val ads = LocalAds.current
     val downloadTitle = stringResource(R.string.cd_wallpaper, wallpaper.resolution)
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { res ->
-            if (res == R.string.msg_wallpaper_set || res == R.string.msg_live_opened) showPreview = false
+            when (res) {
+                R.string.msg_wallpaper_set -> {
+                    showPreview = false
+                    // Fire before the snackbar, because showSnackbar suspends until it's dismissed.
+                    ads?.showInterstitialThen("wallpaper_applied", force = true) { }
+                }
+                R.string.msg_live_opened -> showPreview = false
+            }
             snackbar.showSnackbar(context.getString(res))
         }
     }
@@ -274,6 +287,7 @@ fun DetailScreen(
                     modifier = Modifier.weight(1.4f),
                 )
             }
+            BannerAd(modifier = Modifier.fillMaxWidth())
         }
 
         if (showPreview) {

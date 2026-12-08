@@ -7,18 +7,23 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
@@ -26,6 +31,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.lumora.wallpapers.PhoneWall
+import com.lumora.wallpapers.ads.BannerAd
+import com.lumora.wallpapers.ads.LocalAds
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.ui.browse.BrowseScreen
 import com.lumora.wallpapers.ui.collections.CollectionsScreen
@@ -52,9 +60,16 @@ import com.lumora.wallpapers.ui.settings.SettingsScreen
 import com.lumora.wallpapers.ui.splash.SplashScreen
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.trending.TrendingScreen
+import com.onesignal.OneSignal
 
 @Composable
 fun LumoraRoot() {
+    val container = (LocalContext.current.applicationContext as PhoneWall).container
+    val adConfig by container.ads.config.collectAsState()
+    val adsReady by container.ads.ready.collectAsState()
+    // Reserve space for the adaptive banner only while it can actually show.
+    val bannerPad = if (adsReady && adConfig.adsEnabled && adConfig.bannerEnabled) 60.dp else 0.dp
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentTab = TopLevelTab.entries.firstOrNull { tab ->
@@ -62,35 +77,57 @@ fun LumoraRoot() {
     }
     val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabContentPadding = PaddingValues(
-        bottom = Dimens.bottomBarHeight + Dimens.bottomBarMargin * 2 + navBarInset,
+        bottom = Dimens.bottomBarHeight + Dimens.bottomBarMargin * 2 + navBarInset + bannerPad,
     )
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        LumoraNavHost(navController, tabContentPadding)
-
-        AnimatedVisibility(
-            visible = currentTab != null,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically { it } + fadeIn(),
-            exit = slideOutVertically { it } + fadeOut(),
-        ) {
-            LumoraBottomBar(
-                selected = currentTab ?: TopLevelTab.HOME,
-                onSelect = { tab -> navController.navigateToTab(tab) },
-                modifier = Modifier
-                    .navigationBarsPadding()
+    // Analytics: screen_view for every destination.
+    LaunchedEffect(backStackEntry) {
+        backStackEntry?.destination?.route?.let { route ->
+            container.analytics.screenView(
+                route.substringAfterLast('.').substringBefore('/').substringBefore('?')
             )
+        }
+    }
+
+    // OneSignal: ask for notification permission once the user is past splash/onboarding.
+    LaunchedEffect(currentTab != null) {
+        if (currentTab != null) OneSignal.Notifications.requestPermission(true)
+    }
+
+    CompositionLocalProvider(LocalAds provides container.ads) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            LumoraNavHost(navController, tabContentPadding)
+
+            AnimatedVisibility(
+                visible = currentTab != null,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+            ) {
+                Column(Modifier.navigationBarsPadding()) {
+                    BannerAd()
+                    LumoraBottomBar(
+                        selected = currentTab ?: TopLevelTab.HOME,
+                        onSelect = { tab -> navController.navigateToTab(tab) },
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingValues) {
-    val openDetail: (Wallpaper) -> Unit = { navController.navigate(it.toDetailRoute()) }
+    val ads = LocalAds.current
+    // Interstitial (when due per Remote Config) is shown first, then we navigate.
+    val openDetail: (Wallpaper) -> Unit = { wallpaper ->
+        val go = { navController.navigate(wallpaper.toDetailRoute()) }
+        if (ads != null) ads.showInterstitialThen("detail_open") { go() } else go()
+    }
     val openBrowse: (BrowseRoute) -> Unit = { navController.navigate(it) }
 
     NavHost(navController = navController, startDestination = SplashRoute) {

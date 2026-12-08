@@ -56,6 +56,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lumora.wallpapers.R
+import com.lumora.wallpapers.ads.NativeAdSize
+import com.lumora.wallpapers.ads.NativeAdSlot
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.TopRange
@@ -194,6 +196,7 @@ fun OnboardingScreen(
                 }
             }
         }
+        NativeAdSlot(size = NativeAdSize.STANDARD)
     }
 }
 

@@ -158,7 +158,7 @@ fun SettingsScreen(
         ) {
             ScreenHeader(caption = stringResource(R.string.settings_subtitle), title = stringResource(R.string.settings_title))
 
-            ProCard(onUpgrade = { scope.launch { snackbar.showSnackbar(proSoon) } })
+//            ProCard(onUpgrade = { scope.launch { snackbar.showSnackbar(proSoon) } })
 
             SettingsGroup(stringResource(R.string.settings_section_preferences)) {
                 SettingsRow(Icons.Outlined.Language, stringResource(R.string.settings_language), stringResource(AppLanguage.current().nativeName), onClick = onOpenLanguage)
@@ -196,10 +196,10 @@ fun SettingsScreen(
             SettingsGroup(stringResource(R.string.settings_section_about)) {
                 SettingsRow(Icons.Outlined.StarOutline, stringResource(R.string.settings_rate), onClick = { context.openStoreListing() })
                 SettingsRow(Icons.Outlined.Policy, stringResource(R.string.settings_privacy), onClick = { context.openUrl(privacyUrl) })
-                SettingsRow(Icons.Outlined.Public, stringResource(R.string.settings_source), onClick = { context.openUrl(wallhavenUrl) })
-                if (pixabayEnabled) {
-                    SettingsRow(Icons.Outlined.PhotoCamera, stringResource(R.string.pixabay_attribution), onClick = { context.openUrl(pixabayUrl) })
-                }
+//                SettingsRow(Icons.Outlined.Public, stringResource(R.string.settings_source), onClick = { context.openUrl(wallhavenUrl) })
+//                if (pixabayEnabled) {
+//                    SettingsRow(Icons.Outlined.PhotoCamera, stringResource(R.string.pixabay_attribution), onClick = { context.openUrl(pixabayUrl) })
+//                }
             }
 
             Text(
@@ -208,6 +208,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
+
         }
 
         SnackbarHost(

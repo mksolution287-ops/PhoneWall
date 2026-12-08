@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
@@ -7,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     id("com.google.gms.google-services")
+    alias(libs.plugins.google.firebase.crashlytics)
 }
 
 // Optional Wallhaven API key, read from local.properties (never commit it):
@@ -19,6 +21,9 @@ val wallhavenApiKey: String = localProps.getProperty("WALLHAVEN_API_KEY", "9jsNG
 // Pexels API key (https://www.pexels.com/api/). Without it the app shows Wallhaven only.
 val pexelsApiKey: String = localProps.getProperty("PEXELS_API_KEY", "58783422-84753caf5bd5f0ffc5346fb6d")
 
+val oneSignalAppId: String = localProps.getProperty("ONESIGNAL_APP_ID", "bf1ca2ff-25ef-46b7-93d0-7cec9a65844f")
+
+
 android {
     namespace = "com.lumora.wallpapers"
     compileSdk = 36
@@ -29,6 +34,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+
+        buildConfigField("String", "ONESIGNAL_APP_ID", "\"$oneSignalAppId\"")
 
         buildConfigField("String", "WALLHAVEN_BASE_URL", "\"https://wallhaven.cc/api/v1/\"")
         buildConfigField("String", "WALLHAVEN_API_KEY", "\"$wallhavenApiKey\"")
@@ -55,21 +62,24 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 
     buildFeatures {
         compose = true
         buildConfig = true
     }
 }
-
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+    }
+}
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
+    implementation("com.onesignal:OneSignal:[5.6.1, 5.99.99]")
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)
@@ -82,6 +92,12 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.androidx.media3.ui)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.inappmessaging.display)
+    implementation(libs.firebase.messaging)
+    implementation(libs.play.services.ads.api)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -110,7 +126,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.androidx.work.runtime)
-
+    implementation("androidx.lifecycle:lifecycle-process:2.9.0")
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))   // use the current version from the Firebase docs
     implementation("com.google.firebase:firebase-firestore")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")

@@ -63,13 +63,18 @@ import kotlinx.coroutines.launch
 
 /** Curated sets backed by keyword searches (Wallhaven and Pixabay). `query` is an API search term. */
 enum class CuratedCollection(@StringRes val title: Int, @StringRes val description: Int, val query: String) {
-    AMOLED(R.string.collection_amoled_title, R.string.collection_amoled_desc, "amoled"),
+    AMOLED(R.string.collection_amoled_title, R.string.collection_amoled_desc, "modern"),
     NATURE(R.string.collection_nature_title, R.string.collection_nature_desc, "nature"),
     SPACE(R.string.collection_space_title, R.string.collection_space_desc, "space"),
+    ANIMALS(R.string.collection_animals_title,R.string.collection_animals_desc,"animals"),
     NEON(R.string.collection_neon_title, R.string.collection_neon_desc, "neon"),
     MINIMAL(R.string.collection_minimal_title, R.string.collection_minimal_desc, "minimalism"),
     CITY(R.string.collection_city_title, R.string.collection_city_desc, "cityscape"),
     MOUNTAINS(R.string.collection_mountains_title, R.string.collection_mountains_desc, "mountains"),
+    ANIME(R.string.collection_anime_title,R.string.collection_anime_desc,"anime"),
+    MOVIES(R.string.collection_movies_title,R.string.collection_movies_desc,"movies"),
+    CARS(R.string.collection_cars_title,R.string.collection_cars_desc,"cars"),
+    SUPERHERO(R.string.collection_superhero_title,R.string.collection_superhero_desc,"superhero")
 }
 
 private val FEATURED = CuratedCollection.AMOLED
@@ -88,7 +93,11 @@ class CollectionsViewModel(
             val filters = preferences.filters.first()
             // Sequential on purpose: Wallhaven allows 45 calls per minute, Pixabay 100 per minute.
             CuratedCollection.entries.forEach { collection ->
-                val query = SearchQuery(query = collection.query, sorting = Sorting.FAVORITES).withFilters(filters)
+                val query = SearchQuery(
+                    query = collection.query,
+                    sorting = Sorting.FAVORITES,
+                    collectionKey = collection.query,
+                ).withFilters(filters)
                 repository.firstPage(query).onSuccess { list ->
                     _covers.update { it + (collection to list.take(2)) }
                 }
@@ -111,7 +120,14 @@ fun CollectionsScreen(
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val titles = CuratedCollection.entries.associateWith { stringResource(it.title) }
     val open: (CuratedCollection) -> Unit = { c ->
-        onBrowse(BrowseRoute(title = titles.getValue(c), query = c.query, sorting = Sorting.FAVORITES.name))
+        onBrowse(
+            BrowseRoute(
+                title = titles.getValue(c),
+                query = c.query,
+                sorting = Sorting.FAVORITES.name,
+                collectionKey = c.query,       // NEW
+            )
+        )
     }
 
     LazyVerticalGrid(

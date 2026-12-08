@@ -21,7 +21,13 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
 
     data class Page(val items: List<Wallpaper>, val hasMore: Boolean)
 
-    private class Entry(val wallpaper: Wallpaper, val haystack: String, val popularity: Long, val createdAt: Long)
+    private class Entry(
+        val wallpaper: Wallpaper,
+        val haystack: String,
+        val popularity: Long,
+        val createdAt: Long,
+        val collections: Set<String>,          // NEW
+    )
 
     private val mutex = Mutex()
     private var cache: Pair<Long, List<Entry>>? = null
@@ -34,21 +40,26 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
         }
 
         val all = entries()
-        val words = query.query.orEmpty().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val collectionKey = query.collectionKey?.trim()?.lowercase()
+// In a collection, membership comes from the Firestore `collections` field.
+// `query.query` is only the keyword sent to Wallhaven/Pixabay.
+        val words = if (collectionKey != null) emptyList()
+        else query.query.orEmpty().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val category = query.category?.pixabay
-        val searching = words.isNotEmpty()
+// Collections show photos AND live items, like a text search.
+        val searching = words.isNotEmpty() || collectionKey != null
 
-        // Live chip -> live items only. Text search -> photos AND live items. Otherwise photos only.
         val byKind = all.filter { if (query.live) it.wallpaper.isLive else (searching || !it.wallpaper.isLive) }
-        val byCategory = byKind.filter { category == null || it.wallpaper.category == category }
+        val byCollection = byKind.filter { collectionKey == null || collectionKey in it.collections }
+        val byCategory = byCollection.filter { category == null || it.wallpaper.category == category }
         val byWords = byCategory.filter { e -> words.all { it in e.haystack } }
         val byShape = byWords.filter { it.wallpaper.matches(query) }
 
         Log.d(
             TAG,
-            "fetch page=$page live=${query.live} query='${query.query}' category=$category | " +
-                    "total=${all.size} -> kind=${byKind.size} -> category=${byCategory.size} " +
-                    "-> words=${byWords.size} -> shape=${byShape.size}",
+            "fetch page=$page live=${query.live} query='${query.query}' collection=$collectionKey category=$category | " +
+                    "total=${all.size} -> kind=${byKind.size} -> collection=${byCollection.size} " +
+                    "-> category=${byCategory.size} -> words=${byWords.size} -> shape=${byShape.size}",
         )
         if (all.isNotEmpty() && byShape.isEmpty()) {
             Log.w(TAG, "documents exist but none match; the stage where the count drops to 0 is the filter responsible")
@@ -147,11 +158,16 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
             uploader = getString("credit")?.takeIf { it.isNotBlank() },
             title = title,
         )
+        val collections = (get("collections") as? List<*>).orEmpty()
+            .mapNotNull { (it as? String)?.trim()?.lowercase() }
+            .toSet()
+
         return Entry(
             wallpaper = wallpaper,
             haystack = (listOf(title, category) + tags).joinToString(" ").lowercase(),
             popularity = getLong("popularity") ?: 0L,
             createdAt = getTimestamp("createdAt")?.toDate()?.time ?: 0L,
+            collections = collections,
         )
     }
 
