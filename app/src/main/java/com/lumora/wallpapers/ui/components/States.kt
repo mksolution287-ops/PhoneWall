@@ -134,6 +134,7 @@ private const val MAX_TILE_RATIO = 1.78f
  * come from Remote Config (native_every_n_items, native_*_enabled); standard and large alternate.
  * Set [showNativeAds] = false for screens that must stay ad-free (e.g. Favorites).
  */
+
 @Composable
 fun PagedWallpaperGrid(
     wallpapers: LazyPagingItems<Wallpaper>,

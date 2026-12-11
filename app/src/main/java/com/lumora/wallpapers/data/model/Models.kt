@@ -33,6 +33,7 @@ data class Wallpaper(
     /** Width / height, for Modifier.aspectRatio in staggered grids. Falls back to a phone ratio. */
 
     val source: WallpaperSource
+//        get() = WallpaperSource.OWN
         get() = when {
             id.isOwnId() -> WallpaperSource.OWN
             id.startsWith(PIXABAY_ID_PREFIX) -> WallpaperSource.PIXABAY
@@ -57,8 +58,6 @@ data class Tag(val id: Long, val name: String)
 /** Where wallpapers come from. Pexels IDs are prefixed so they never clash with Wallhaven IDs. */
 //enum class WallpaperSource { WALLHAVEN, PEXELS }
 
-
-
 const val PEXELS_ID_PREFIX = "pexels-"
 
 const val PIXABAY_ID_PREFIX = "pixabay-"
@@ -66,13 +65,12 @@ const val PIXABAY_VIDEO_PREFIX = "pixabay-v-"
 
 const val OWN_ID_PREFIX = "own-"
 const val OWN_VIDEO_PREFIX = "ownlive-"
-
 fun String.isOwnId() = startsWith(OWN_ID_PREFIX) || startsWith(OWN_VIDEO_PREFIX)
-
 
 enum class WallpaperSource { WALLHAVEN, PIXABAY, OWN }
 
 fun WallpaperDto.toDomain() = Wallpaper(
+
     id = id,
     imageUrl = path,
     // `large`/`small` are fixed 3:2 landscape crops; `original` keeps the real aspect ratio,
@@ -91,6 +89,7 @@ fun WallpaperDto.toDomain() = Wallpaper(
     uploader = uploader?.username,
     tags = tags.map { Tag(it.id, it.name) },
     pageUrl = url,
+
 )
 
 /** Wallhaven query values (`sorting`, `topRange`, ...). These are API tokens, not UI text. */
