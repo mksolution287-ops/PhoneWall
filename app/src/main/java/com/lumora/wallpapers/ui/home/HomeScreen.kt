@@ -103,7 +103,7 @@ enum class HomeCategory(
     CITY(R.string.category_city, query = "city"),
     CARS(R.string.category_cars, query = "cars"),
     ANIME(R.string.category_anime, query = "anime"),
-    ANIMALS(R.string.category_animals, category = WallpaperCategory.ANIMALS),
+    ANIMALS(R.string.category_animals, "Animals"),
     TRAVEL(R.string.category_travel, category = WallpaperCategory.TRAVEL),
     ARCHITECTURE(R.string.category_architecture, category = WallpaperCategory.BUILDINGS),
     FOOD(R.string.category_food, category = WallpaperCategory.FOOD),
@@ -219,13 +219,13 @@ fun HomeScreen(
                         }
                     },
                 )
-                ChipRow(
-                    items = HomeCategory.entries,
-                    selected = category,
-                    label = { stringResource(it.label) },
-                    onSelect = viewModel::selectCategory,
-                    contentPadding = PaddingValues(0.dp),
-                )
+//                ChipRow(
+//                    items = HomeCategory.entries,
+//                    selected = category,
+//                    label = { stringResource(it.label) },
+//                    onSelect = viewModel::selectCategory,
+//                    contentPadding = PaddingValues(0.dp),
+//                )
                 WallpaperOfDayCard(state = wotd, onOpen = onOpenWallpaper, onRetry = viewModel::loadWallpaperOfDay)
                 SectionHeader(
                     title = freshTitle,

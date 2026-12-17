@@ -109,11 +109,11 @@ fun LumoraRoot() {
                 exit = slideOutVertically { it } + fadeOut(),
             ) {
                 Column(Modifier.navigationBarsPadding()) {
-                    BannerAd()
                     LumoraBottomBar(
                         selected = currentTab ?: TopLevelTab.HOME,
                         onSelect = { tab -> navController.navigateToTab(tab) },
                     )
+                    BannerAd()
                 }
             }
         }

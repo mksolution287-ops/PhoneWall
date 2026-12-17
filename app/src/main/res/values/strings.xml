@@ -244,4 +244,7 @@
     <string name="detail_video_by_pixabay">Video by %1$s on Pixabay</string>
 
     <string name="collections_empty">Empty collection</string>
+
+    <string name="language_native_pt">Portuguese></string>
+    <string name="language_native_tr">Turkish></string>
 </resources>

@@ -32,11 +32,12 @@ data class Wallpaper(
 
     /** Width / height, for Modifier.aspectRatio in staggered grids. Falls back to a phone ratio. */
 
+// inside Wallpaper
     val source: WallpaperSource
-//        get() = WallpaperSource.OWN
         get() = when {
             id.isOwnId() -> WallpaperSource.OWN
             id.startsWith(PIXABAY_ID_PREFIX) -> WallpaperSource.PIXABAY
+            id.startsWith(WALLI_ID_PREFIX) -> WallpaperSource.WALLI
             else -> WallpaperSource.WALLHAVEN
         }
 
@@ -67,7 +68,11 @@ const val OWN_ID_PREFIX = "own-"
 const val OWN_VIDEO_PREFIX = "ownlive-"
 fun String.isOwnId() = startsWith(OWN_ID_PREFIX) || startsWith(OWN_VIDEO_PREFIX)
 
-enum class WallpaperSource { WALLHAVEN, PIXABAY, OWN }
+// add next to the other prefixes
+const val WALLI_ID_PREFIX = "walli-"
+
+// add WALLI
+enum class WallpaperSource { WALLHAVEN, PIXABAY, OWN, WALLI }
 
 fun WallpaperDto.toDomain() = Wallpaper(
 
@@ -113,7 +118,7 @@ enum class WallpaperTarget { HOME, LOCK, BOTH }
 /** `pixabay` is Pixabay's category token; `keyword` stands in for it on Wallhaven, which has no categories. */
 enum class WallpaperCategory(val pixabay: String, val keyword: String) {
     NATURE("nature", "nature"),
-    ANIMALS("animals", "animals"),
+    ANIMALS("animals", "Animals"),
     BACKGROUNDS("backgrounds", "abstract"),
     PLACES("places", "landscape"),
     TRAVEL("travel", "travel"),
@@ -148,6 +153,13 @@ data class SearchQuery(
 
     fun forWallhaven(): SearchQuery =
         if (query.isNullOrBlank() && category != null) copy(query = category.keyword) else this
+
+    fun unified(): SearchQuery {
+        val term = (query?.takeIf { it.isNotBlank() } ?: category?.keyword)
+            ?.trim()
+            ?.lowercase()
+        return copy(query = term, category = null)
+    }
 
 }
 

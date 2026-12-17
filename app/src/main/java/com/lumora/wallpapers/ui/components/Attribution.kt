@@ -56,6 +56,7 @@ fun WallpaperCredit(
     val uriHandler = LocalUriHandler.current
     val pixabayUrl = stringResource(R.string.pixabay_url)
     when (wallpaper.source) {
+
         WallpaperSource.PIXABAY -> Text(
             text = stringResource(
                 if (wallpaper.isLive) R.string.detail_video_by_pixabay else R.string.detail_photo_by_pixabay,
@@ -68,7 +69,8 @@ fun WallpaperCredit(
                 uriHandler.safeOpen(wallpaper.pageUrl.ifBlank { pixabayUrl })
             },
         )
-        WallpaperSource.WALLHAVEN, WallpaperSource.OWN -> Text(
+
+        WallpaperSource.WALLHAVEN, WallpaperSource.OWN, WallpaperSource.WALLI -> Text(
             text = stringResource(R.string.detail_uploader, name),
             style = MaterialTheme.typography.bodyMedium,
             color = color,

@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
+
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
@@ -9,6 +10,7 @@ plugins {
     alias(libs.plugins.ksp)
     id("com.google.gms.google-services")
     alias(libs.plugins.google.firebase.crashlytics)
+
 }
 
 // Optional Wallhaven API key, read from local.properties (never commit it):

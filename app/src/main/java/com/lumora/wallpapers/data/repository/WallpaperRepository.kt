@@ -8,10 +8,12 @@ import com.lumora.wallpapers.data.local.toDomain
 import com.lumora.wallpapers.data.local.toFavoriteEntity
 import com.lumora.wallpapers.data.model.AppError
 import com.lumora.wallpapers.data.model.AppException
+import com.lumora.wallpapers.data.model.MinResolution
 import com.lumora.wallpapers.data.model.PIXABAY_ID_PREFIX
 import com.lumora.wallpapers.data.model.PIXABAY_VIDEO_PREFIX
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
+import com.lumora.wallpapers.data.model.WALLI_ID_PREFIX
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperSource
 import com.lumora.wallpapers.data.model.isOwnId
@@ -22,6 +24,7 @@ import com.lumora.wallpapers.data.paging.fetch
 import com.lumora.wallpapers.data.remote.OwnWallpaperSource
 import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.WallhavenApi
+import com.lumora.wallpapers.data.remote.WalliSource
 import com.lumora.wallpapers.data.remote.pixabayNumericId
 import com.lumora.wallpapers.data.remote.toDomain
 import kotlinx.coroutines.CancellationException
@@ -32,8 +35,8 @@ import kotlinx.coroutines.flow.map
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Single entry point for wallpapers. Every listing mixes Wallhaven, Pixabay and the app's own
- * hand-curated wallpapers (GitHub files described in Firestore) at random.
+ * Single entry point for wallpapers. Every listing mixes Wallhaven, Pixabay, Walli and the app's
+ * own hand-curated wallpapers (GitHub files described in Firestore) at random.
  * Pixabay is skipped silently when it isn't configured; live wallpapers come from Pixabay and
  * the own collection only.
  */
@@ -41,6 +44,7 @@ class WallpaperRepository(
     private val wallhaven: WallhavenApi,
     private val pixabay: PixabayApi,
     private val own: OwnWallpaperSource,
+    private val walli: WalliSource,
     private val favoritesDao: FavoritesDao,
     private val pixabayEnabled: Boolean,
 ) {
@@ -48,13 +52,17 @@ class WallpaperRepository(
     /** Short-lived cache for first pages (heroes, covers). Saves quota; Pixabay asks for long caching. */
     private val firstPageCache = ConcurrentHashMap<SearchQuery, Pair<Long, List<Wallpaper>>>()
 
-    fun pager(query: SearchQuery): Flow<PagingData<Wallpaper>> = Pager(
-        config = PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE / 2, enablePlaceholders = false),
-        pagingSourceFactory = { MixedPagingSource(wallhaven, pixabay, own, query, availableSources(query)) },
-    ).flow
+    fun pager(query: SearchQuery): Flow<PagingData<Wallpaper>> {
+        val q = query.unified()
+        return Pager(
+            config = PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE / 2, enablePlaceholders = false),
+            pagingSourceFactory = { MixedPagingSource(wallhaven, pixabay, own, walli, q, availableSources(q)) },
+        ).flow
+    }
 
     /** First page from every source, shuffled together. Cached for an hour. */
-    suspend fun firstPage(query: SearchQuery): Result<List<Wallpaper>> {
+    suspend fun firstPage(rawQuery: SearchQuery): Result<List<Wallpaper>> {
+        val query = rawQuery.unified()
         if (availableSources(query).isEmpty()) return Result.failure(AppException(AppError.UNAUTHORIZED))
         firstPageCache[query]?.let { (time, items) ->
             if (System.currentTimeMillis() - time < CACHE_MS) return Result.success(items)
@@ -73,11 +81,13 @@ class WallpaperRepository(
 
     /**
      * Full details. Wallhaven adds tags, uploader and palette; Pixabay adds the uploader and the
-     * real file URLs; own wallpapers come from the cached Firestore collection.
+     * real file URLs; own wallpapers come from the cached Firestore collection; Walli has no
+     * get-by-id endpoint, so its wallpapers come from what was already loaded this session.
      */
     suspend fun details(id: String): Result<Wallpaper> = safeCall {
         when {
             id.isOwnId() -> own.details(id) ?: throw AppException(AppError.UNKNOWN)
+            id.startsWith(WALLI_ID_PREFIX) -> walli.details(id) ?: throw AppException(AppError.UNKNOWN)
             id.startsWith(PIXABAY_ID_PREFIX) -> {
                 if (!pixabayEnabled) throw AppException(AppError.UNAUTHORIZED)
                 val numeric = id.pixabayNumericId() ?: throw AppException(AppError.UNKNOWN)
@@ -89,8 +99,8 @@ class WallpaperRepository(
     }
 
     /** A random wallpaper from a random source, for the daily auto-change. Never live: it sets a bitmap. */
-    suspend fun randomWallpaper(query: SearchQuery): Result<Wallpaper> = safeCall {
-        val q = query.copy(live = false)
+    suspend fun randomWallpaper(rawQuery: SearchQuery): Result<Wallpaper> = safeCall {
+        val q = rawQuery.unified().copy(live = false)
         when (availableSources(q).random()) {
             WallpaperSource.WALLHAVEN ->
                 wallhaven.fetch(q.forWallhaven().copy(sorting = Sorting.RANDOM), page = 1).data.random().toDomain()
@@ -98,6 +108,8 @@ class WallpaperRepository(
                 pixabay.fetch(q, page = (1..RANDOM_PAGES).random()).items.random()
             WallpaperSource.OWN ->
                 own.fetch(q, page = 1).items.random()
+            WallpaperSource.WALLI ->
+                walli.fetch(q.copy(sorting = Sorting.RANDOM), page = 1).items.random()
         }
     }
 
@@ -105,15 +117,20 @@ class WallpaperRepository(
         WallpaperSource.WALLHAVEN -> wallhaven.fetch(query.forWallhaven(), page = 1).data.map { it.toDomain() }
         WallpaperSource.PIXABAY -> pixabay.fetch(query, page = 1).items
         WallpaperSource.OWN -> own.fetch(query, page = 1).items
+        WallpaperSource.WALLI -> walli.fetch(query, page = 1).items
     }
 
     /**
-     * The query's sources, minus Pixabay when it isn't configured. Live queries drop Wallhaven,
-     * which has no video. Otherwise never empty: Wallhaven needs no key.
+     * The query's sources, minus Pixabay when it isn't configured. Walli is left out when the
+     * query uses resolution/colour/ratio filters it can't honour. Live queries drop Wallhaven and
+     * Walli, which have no video. Otherwise never empty: Wallhaven needs no key.
      */
     private fun availableSources(query: SearchQuery): Set<WallpaperSource> {
-        val base = if (pixabayEnabled) query.sources else query.sources - WallpaperSource.PIXABAY
-        if (query.live) return base - WallpaperSource.WALLHAVEN
+        var base = if (pixabayEnabled) query.sources else query.sources - WallpaperSource.PIXABAY
+        val walliUnsupported =
+            query.minResolution != MinResolution.ANY || query.colors != null || query.ratios != null
+        if (walliUnsupported) base = base - WallpaperSource.WALLI
+        if (query.live) return base - WallpaperSource.WALLHAVEN - WallpaperSource.WALLI
         return base.ifEmpty { setOf(WallpaperSource.WALLHAVEN) }
     }
 

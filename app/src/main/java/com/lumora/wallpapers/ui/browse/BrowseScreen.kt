@@ -56,7 +56,8 @@ class BrowseViewModel(
         sorting = Sorting.entries.firstOrNull { it.name == route.sorting } ?: Sorting.RELEVANCE,
         category = route.category?.let { name -> WallpaperCategory.entries.firstOrNull { it.name == name } },
         live = route.live,
-        sources = if (route.wallhavenOnly) setOf(WallpaperSource.WALLHAVEN) else WallpaperSource.entries.toSet(),
+        sources = if (route.wallhavenOnly) setOf(WallpaperSource.PIXABAY, WallpaperSource.WALLHAVEN, WallpaperSource.WALLI,
+            WallpaperSource.OWN) else WallpaperSource.entries.toSet(),
         collectionKey = route.collectionKey,   // NEW
     )
 

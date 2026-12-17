@@ -64,6 +64,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumora.wallpapers.R
+import com.lumora.wallpapers.ads.LocalAds
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperTarget
 import com.lumora.wallpapers.ui.common.labelRes
@@ -87,6 +88,8 @@ private val previewPages = listOf(WallpaperTarget.HOME, WallpaperTarget.LOCK)
  * Full-screen preview of the wallpaper behind a mock launcher and lock screen.
  * Swipe or use the tabs to switch; tap anywhere to hide the controls and see it clean.
  * Live wallpapers play their video here; Android's own picker chooses home or lock afterwards.
+ *
+ * Tapping any "Set ..." button first shows the interstitial ad, then starts applying.
  */
 @Composable
 fun WallpaperPreview(
@@ -101,6 +104,24 @@ fun WallpaperPreview(
     var showControls by rememberSaveable { mutableStateOf(true) }
     val current = previewPages[pagerState.currentPage]
     val colors = LumoraTheme.colors
+
+    // Ad first, then the real apply. adPending stops double taps while the ad is on screen.
+    val ads = LocalAds.current
+    var adPending by remember { mutableStateOf(false) }
+    val applyAfterAd: (WallpaperTarget) -> Unit = { target ->
+        if (!adPending && !applying) {
+            if (ads != null) {
+                adPending = true
+                ads.showInterstitialThen("set_wallpaper_click", force = true) {
+                    adPending = false
+                    onApply(target)
+                }
+            } else {
+                onApply(target)
+            }
+        }
+    }
+    val canTap = !applying && !adPending
 
     Box(
         Modifier
@@ -176,15 +197,15 @@ fun WallpaperPreview(
                             stringResource(R.string.preview_set_on, stringResource(current.labelRes()))
                         },
                         // Android's live-wallpaper picker lets the user choose home/lock itself.
-                        onClick = { onApply(if (wallpaper.isLive) WallpaperTarget.BOTH else current) },
-                        enabled = !applying,
+                        onClick = { applyAfterAd(if (wallpaper.isLive) WallpaperTarget.BOTH else current) },
+                        enabled = canTap,
                         trailingIcon = null,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (!wallpaper.isLive) {
                         Surface(
-                            onClick = { onApply(WallpaperTarget.BOTH) },
-                            enabled = !applying,
+                            onClick = { applyAfterAd(WallpaperTarget.BOTH) },
+                            enabled = canTap,
                             shape = MaterialTheme.shapes.large,
                             color = colors.glass,
                             contentColor = colors.onImage,
@@ -323,17 +344,6 @@ private fun MockHomeScreen(bottomSpace: androidx.compose.ui.unit.Dp) {
         Text(date, style = MaterialTheme.typography.titleSmall, color = colors.onImageMuted)
 
         Spacer(Modifier.weight(1f))
-
-        // App grid
-        Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            appGrid.chunked(4).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    row.forEach { AppIcon(it) }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(28.dp))
 
         // Dock + search pill
         Row(

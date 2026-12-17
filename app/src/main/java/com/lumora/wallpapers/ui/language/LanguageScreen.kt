@@ -20,21 +20,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
@@ -42,11 +44,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.toRoute
 import com.lumora.wallpapers.R
+import com.lumora.wallpapers.ads.NativeAdSize
+import com.lumora.wallpapers.ads.NativeAdSlot
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
-import com.lumora.wallpapers.ui.components.BackTopBar
-import com.lumora.wallpapers.ui.components.PrimaryButton
-import com.lumora.wallpapers.ui.components.SearchField
 import com.lumora.wallpapers.ui.navigation.LanguageRoute
 import com.lumora.wallpapers.ui.theme.Dimens
 import kotlinx.coroutines.launch
@@ -57,12 +58,13 @@ enum class AppLanguage(val tag: String, @StringRes val nativeName: Int, @StringR
     ENGLISH("en", R.string.language_native_en, R.string.language_name_en),
     HINDI("hi", R.string.language_native_hi, R.string.language_name_hi),
     SPANISH("es", R.string.language_native_es, R.string.language_name_es),
-    GERMAN("de",R.string.language_native_de,R.string.language_native_de),
-    ARABIC("ar",R.string.language_native_ar,R.string.language_native_ar),
-    KOREAN("ko",R.string.language_native_ko,R.string.language_native_ko),
-    JAPANESE("ja",R.string.language_native_ja,R.string.language_native_ja),
-    MANDARIN("zh",R.string.language_native_zh,R.string.language_native_zh);
-
+    GERMAN("de", R.string.language_native_de, R.string.language_native_de),
+    ARABIC("ar", R.string.language_native_ar, R.string.language_native_ar),
+    KOREAN("ko", R.string.language_native_ko, R.string.language_native_ko),
+    JAPANESE("ja", R.string.language_native_ja, R.string.language_native_ja),
+    PORTUGUESE("pt",R.string.language_native_pt,R.string.language_native_pt),
+    TURKISH("tr",R.string.language_native_tr,R.string.language_native_tr),
+    MANDARIN("zh", R.string.language_native_zh, R.string.language_native_zh);
 
     companion object {
         fun current(): AppLanguage {
@@ -85,6 +87,9 @@ class LanguageViewModel(
     }
 }
 
+/** Confirm-check colour from the design. */
+private val ConfirmBlue = Color(0xFFF44336)
+
 @Composable
 fun LanguageScreen(
     onContinue: (fromSettings: Boolean) -> Unit,
@@ -92,87 +97,84 @@ fun LanguageScreen(
     viewModel: LanguageViewModel = viewModel(factory = LanguageViewModel.Factory),
 ) {
     var selected by rememberSaveable { mutableStateOf(AppLanguage.current()) }
-    var query by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
-    val labels = AppLanguage.entries.associateWith { stringResource(it.nativeName) to stringResource(it.localizedName) }
-    val visible = remember(query, labels) {
-        AppLanguage.entries.filter { lang ->
-            val (native, localized) = labels.getValue(lang)
-            query.isBlank() || native.contains(query, ignoreCase = true) || localized.contains(query, ignoreCase = true)
+    val confirm: () -> Unit = {
+        scope.launch {
+            viewModel.markChosen()
+            onContinue(viewModel.fromSettings)
+            // Recreates the activity if the language actually changed; navigation state is restored.
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selected.tag))
         }
     }
 
-    Box(
-        Modifier
+    Column(
+        modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
     ) {
-        Column(
+        // Header: [back] title ........ check
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
+                .fillMaxWidth()
+                .height(56.dp)
                 .padding(horizontal = Dimens.screenPadding),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             if (viewModel.fromSettings) {
-                BackTopBar(title = stringResource(R.string.settings_language), onBack = onBack, modifier = Modifier.padding(top = Dimens.spaceLg))
-            } else {
-                Column(
-                    modifier = Modifier.padding(top = Dimens.spaceXxl),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.language_step).uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                IconButton(onClick = onBack, modifier = Modifier.padding(end = 4.dp)) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.action_back),
+                        tint = MaterialTheme.colorScheme.onBackground,
                     )
-                    Text(stringResource(R.string.language_title), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-                    Text(stringResource(R.string.language_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-
-            LazyColumn(
+            Text(
+                text = stringResource(R.string.settings_language),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 120.dp),
-            ) {
-                items(visible, key = { it.tag }) { lang ->
-                    val (native, localized) = labels.getValue(lang)
-                    LanguageRow(
-                        code = lang.tag.uppercase(),
-                        native = native,
-                        localized = localized,
-                        selected = lang == selected,
-                        onClick = { selected = lang },
-                    )
-                }
+            )
+            IconButton(onClick = confirm) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = stringResource(R.string.action_continue),
+                    tint = ConfirmBlue,
+                )
             }
         }
 
-        PrimaryButton(
-            text = stringResource(R.string.action_continue),
-            onClick = {
-                scope.launch {
-                    viewModel.markChosen()
-                    onContinue(viewModel.fromSettings)
-                    // Recreates the activity if the language actually changed; navigation state is restored.
-                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(selected.tag))
-                }
-            },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(Dimens.screenPadding),
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = Dimens.screenPadding,
+                end = Dimens.screenPadding,
+                top = Dimens.spaceLg,
+                bottom = Dimens.spaceLg,
+            ),
+        ) {
+            items(AppLanguage.entries, key = { it.tag }) { lang ->
+                LanguageRow(
+                    name = stringResource(lang.localizedName),
+                    selected = lang == selected,
+                    onClick = { selected = lang },
+                )
+            }
+        }
+
+        NativeAdSlot(
+            size = NativeAdSize.LARGE,
         )
     }
 }
 
 @Composable
 private fun LanguageRow(
-    code: String,
-    native: String,
-    localized: String,
+    name: String,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -182,50 +184,42 @@ private fun LanguageRow(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = if (selected) colors.primaryContainer else colors.surfaceContainer,
-        border = BorderStroke(1.5.dp, if (selected) colors.primary else colors.outlineVariant),
+            .height(52.dp),
+        shape = CircleShape,
+        color = colors.surfaceContainer,
+        border = if (selected) BorderStroke(1.5.dp, colors.primary) else null,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(colors.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(code, style = MaterialTheme.typography.labelMedium, color = colors.onBackground)
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(native, style = MaterialTheme.typography.titleSmall, color = colors.onBackground)
-                Text(localized, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-            }
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) colors.primary else colors.surfaceContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) {
-                    Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.cd_selected), tint = colors.onPrimary, modifier = Modifier.size(14.dp))
-                } else {
-                    Box(
-                        Modifier
-                            .size(24.dp)
-                            .clip(CircleShape)
-                            .background(colors.outline)
-                            .padding(2.dp)
-                            .clip(CircleShape)
-                            .background(colors.surfaceContainer),
-                    )
-                }
-            }
+            RadioDot(selected = selected)
+            Text(
+                text = name,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onBackground,
+            )
         }
+    }
+}
+
+/** Filled circle with a lighter centre: orange when selected, grey otherwise. */
+@Composable
+private fun RadioDot(selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .size(22.dp)
+            .clip(CircleShape)
+            .background(if (selected) colors.primary else colors.outline),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.3f)),
+        )
     }
 }

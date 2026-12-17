@@ -189,11 +189,7 @@ fun DetailScreen(
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { res ->
             when (res) {
-                R.string.msg_wallpaper_set -> {
-                    showPreview = false
-                    // Fire before the snackbar, because showSnackbar suspends until it's dismissed.
-                    ads?.showInterstitialThen("wallpaper_applied", force = true) { }
-                }
+                R.string.msg_wallpaper_set,
                 R.string.msg_live_opened -> showPreview = false
             }
             snackbar.showSnackbar(context.getString(res))
@@ -260,17 +256,17 @@ fun DetailScreen(
 
             StatsRow(wallpaper)
 
-            if (wallpaper.colors.isNotEmpty()) {
-                PaletteRow(wallpaper.colors, onPick = { hex ->
-                    onBrowse(BrowseRoute(title = "#$hex", colors = hex, sorting = Sorting.FAVORITES.name))
-                })
-            }
+//            if (wallpaper.colors.isNotEmpty()) {
+//                PaletteRow(wallpaper.colors, onPick = { hex ->
+//                    onBrowse(BrowseRoute(title = "#$hex", colors = hex, sorting = Sorting.FAVORITES.name))
+//                })
+//            }
 
-            if (wallpaper.tags.isNotEmpty()) {
-                TagsRow(wallpaper.tags.take(MAX_TAGS), onPick = { tag ->
-                    onBrowse(BrowseRoute(title = tag.name, query = "id:${tag.id}", sorting = Sorting.FAVORITES.name, wallhavenOnly = true))
-                })
-            }
+//            if (wallpaper.tags.isNotEmpty()) {
+//                TagsRow(wallpaper.tags.take(MAX_TAGS), onPick = { tag ->
+//                    onBrowse(BrowseRoute(title = tag.name, query = "id:${tag.id}", sorting = Sorting.FAVORITES.name, wallhavenOnly = true))
+//                })
+//            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)) {
                 SecondaryButton(

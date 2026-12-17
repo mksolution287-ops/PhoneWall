@@ -15,6 +15,7 @@ import com.lumora.wallpapers.data.remote.OwnWallpaperSource
 import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.PixabayAuthInterceptor
 import com.lumora.wallpapers.data.remote.WallhavenApi
+import com.lumora.wallpapers.data.remote.WalliSource
 import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.live.LiveWallpaperApplier
 import com.lumora.wallpapers.system.AutoWallpaperScheduler
@@ -97,10 +98,15 @@ class AppContainer(context: Context) {
     val preferences = UserPreferencesRepository(context.userPreferencesStore)
     private val ownSource = OwnWallpaperSource(FirebaseFirestore.getInstance())
 
+    // Plain client on purpose: apiClient's interceptors add the Wallhaven/Pixabay keys,
+    // and those must not be sent to the Walli host.
+    private val walliSource = WalliSource(baseClient)   // defaults to https://walli-api-ruddy.vercel.app/
+
     val repository = WallpaperRepository(
         wallhaven = api,
         pixabay = pixabayApi,
         own = ownSource,
+        walli = walliSource,
         favoritesDao = database.favoritesDao(),
         pixabayEnabled = BuildConfig.PIXABAY_API_KEY.isNotBlank(),
     )
