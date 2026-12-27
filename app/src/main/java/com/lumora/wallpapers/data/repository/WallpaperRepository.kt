@@ -25,12 +25,16 @@ import com.lumora.wallpapers.data.remote.OwnWallpaperSource
 import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.WallhavenApi
 import com.lumora.wallpapers.data.remote.WalliSource
+import com.lumora.wallpapers.data.remote.PhoneWallSource
+import com.lumora.wallpapers.data.model.isPhoneWallId
 import com.lumora.wallpapers.data.remote.pixabayNumericId
 import com.lumora.wallpapers.data.remote.toDomain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.ConcurrentHashMap
 
@@ -45,6 +49,7 @@ class WallpaperRepository(
     private val pixabay: PixabayApi,
     private val own: OwnWallpaperSource,
     private val walli: WalliSource,
+    private val phoneWall: PhoneWallSource,
     private val favoritesDao: FavoritesDao,
     private val pixabayEnabled: Boolean,
 ) {
@@ -52,17 +57,20 @@ class WallpaperRepository(
     /** Short-lived cache for first pages (heroes, covers). Saves quota; Pixabay asks for long caching. */
     private val firstPageCache = ConcurrentHashMap<SearchQuery, Pair<Long, List<Wallpaper>>>()
 
-    fun pager(query: SearchQuery): Flow<PagingData<Wallpaper>> {
-        val q = query.unified()
-        return Pager(
-            config = PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE / 2, enablePlaceholders = false),
-            pagingSourceFactory = { MixedPagingSource(wallhaven, pixabay, own, walli, q, availableSources(q)) },
-        ).flow
+    fun pager(query: SearchQuery): Flow<PagingData<Wallpaper>> = flow {
+        val q = query.normalized()
+        coroutineScope {
+            val scope = this
+            emitAll(Pager(
+                config = PagingConfig(pageSize = PAGE_SIZE, prefetchDistance = PAGE_SIZE / 2, enablePlaceholders = false),
+                pagingSourceFactory = { MixedPagingSource(wallhaven, pixabay, own, walli, phoneWall, q, availableSources(q), scope) },
+            ).flow)
+        }
     }
 
     /** First page from every source, shuffled together. Cached for an hour. */
     suspend fun firstPage(rawQuery: SearchQuery): Result<List<Wallpaper>> {
-        val query = rawQuery.unified()
+        val query = rawQuery.normalized()
         if (availableSources(query).isEmpty()) return Result.failure(AppException(AppError.UNAUTHORIZED))
         firstPageCache[query]?.let { (time, items) ->
             if (System.currentTimeMillis() - time < CACHE_MS) return Result.success(items)
@@ -87,6 +95,7 @@ class WallpaperRepository(
     suspend fun details(id: String): Result<Wallpaper> = safeCall {
         when {
             id.isOwnId() -> own.details(id) ?: throw AppException(AppError.UNKNOWN)
+            id.isPhoneWallId() -> phoneWall.details(id) ?: throw AppException(AppError.UNKNOWN)
             id.startsWith(WALLI_ID_PREFIX) -> walli.details(id) ?: throw AppException(AppError.UNKNOWN)
             id.startsWith(PIXABAY_ID_PREFIX) -> {
                 if (!pixabayEnabled) throw AppException(AppError.UNAUTHORIZED)
@@ -98,26 +107,22 @@ class WallpaperRepository(
         }
     }
 
-    /** A random wallpaper from a random source, for the daily auto-change. Never live: it sets a bitmap. */
+    /** Finds a static wallpaper for the daily change, trying other sources if one is unavailable. */
     suspend fun randomWallpaper(rawQuery: SearchQuery): Result<Wallpaper> = safeCall {
-        val q = rawQuery.unified().copy(live = false)
-        when (availableSources(q).random()) {
-            WallpaperSource.WALLHAVEN ->
-                wallhaven.fetch(q.forWallhaven().copy(sorting = Sorting.RANDOM), page = 1).data.random().toDomain()
-            WallpaperSource.PIXABAY ->
-                pixabay.fetch(q, page = (1..RANDOM_PAGES).random()).items.random()
-            WallpaperSource.OWN ->
-                own.fetch(q, page = 1).items.random()
-            WallpaperSource.WALLI ->
-                walli.fetch(q.copy(sorting = Sorting.RANDOM), page = 1).items.random()
+        val query = rawQuery.normalized().copy(live = false, stillOnly = true, sorting = Sorting.RANDOM)
+        for (source in availableSources(query).shuffled()) {
+            val items = safeCall { fetchFirst(source, query) }.getOrNull().orEmpty()
+            items.filter(query::acceptsMedia).randomOrNull()?.let { return@safeCall it }
         }
+        throw AppException(AppError.UNKNOWN)
     }
 
     private suspend fun fetchFirst(source: WallpaperSource, query: SearchQuery): List<Wallpaper> = when (source) {
-        WallpaperSource.WALLHAVEN -> wallhaven.fetch(query.forWallhaven(), page = 1).data.map { it.toDomain() }
+        WallpaperSource.WALLHAVEN -> wallhaven.fetch(query, page = 1).data.map { it.toDomain() }
         WallpaperSource.PIXABAY -> pixabay.fetch(query, page = 1).items
         WallpaperSource.OWN -> own.fetch(query, page = 1).items
         WallpaperSource.WALLI -> walli.fetch(query, page = 1).items
+        WallpaperSource.PHONEWALL -> phoneWall.fetch(query).items
     }
 
     /**
@@ -129,9 +134,10 @@ class WallpaperRepository(
         var base = if (pixabayEnabled) query.sources else query.sources - WallpaperSource.PIXABAY
         val walliUnsupported =
             query.minResolution != MinResolution.ANY || query.colors != null || query.ratios != null
-        if (walliUnsupported) base = base - WallpaperSource.WALLI
+        if (walliUnsupported || query.keyword != null) base = base - WallpaperSource.WALLI
+        if (query.colors != null) base = base - WallpaperSource.PHONEWALL
         if (query.live) return base - WallpaperSource.WALLHAVEN - WallpaperSource.WALLI
-        return base.ifEmpty { setOf(WallpaperSource.WALLHAVEN) }
+        return base
     }
 
     val favorites: Flow<List<Wallpaper>> = favoritesDao.observeAll().map { list -> list.map { it.toDomain() } }
@@ -157,6 +163,5 @@ class WallpaperRepository(
     private companion object {
         const val PAGE_SIZE = 24
         const val CACHE_MS = 60 * 60 * 1000L
-        const val RANDOM_PAGES = 10
     }
 }

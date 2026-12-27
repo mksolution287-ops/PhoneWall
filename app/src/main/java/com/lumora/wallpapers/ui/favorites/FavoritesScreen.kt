@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Shuffle
@@ -30,6 +31,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -92,10 +95,13 @@ fun FavoritesScreen(
     val shuffle by viewModel.shuffle.collectAsStateWithLifecycle()
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val list = favorites.orEmpty()
-    // Live wallpapers play inside the tile, over the still thumbnail.
-
+    val gridState = rememberLazyGridState()
+    val visibleKeys by remember(gridState) {
+        derivedStateOf { gridState.layoutInfo.visibleItemsInfo.map { it.key }.toSet() }
+    }
 
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Fixed(3),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -136,6 +142,7 @@ fun FavoritesScreen(
                 onClick = { onOpenWallpaper(wallpaper) },
                 onToggleFavorite = { viewModel.remove(wallpaper) },
                 shape = MaterialTheme.shapes.medium,
+                previewVisible = wallpaper.id in visibleKeys,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.56f)

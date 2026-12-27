@@ -51,6 +51,7 @@ fun PrimaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     trailingIcon: ImageVector? = Icons.AutoMirrored.Filled.ArrowForward,
+    compact: Boolean = false,
 ) {
     Button(
         onClick = onClick,
@@ -61,7 +62,7 @@ fun PrimaryButton(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
-        contentPadding = PaddingValues(horizontal = Dimens.spaceXl),
+        contentPadding = PaddingValues(horizontal = if (compact) 8.dp else Dimens.spaceXl),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
         if (trailingIcon != null) {
@@ -77,6 +78,7 @@ fun SecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
+    compact: Boolean = false,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -84,6 +86,7 @@ fun SecondaryButton(
         shape = MaterialTheme.shapes.large,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
+        contentPadding = PaddingValues(horizontal = if (compact) 8.dp else 16.dp),
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))

@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -21,6 +22,7 @@ import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.lumora.wallpapers.R
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.Wallpaper
@@ -56,9 +58,9 @@ class BrowseViewModel(
         sorting = Sorting.entries.firstOrNull { it.name == route.sorting } ?: Sorting.RELEVANCE,
         category = route.category?.let { name -> WallpaperCategory.entries.firstOrNull { it.name == name } },
         live = route.live,
-        sources = if (route.wallhavenOnly) setOf(WallpaperSource.PIXABAY, WallpaperSource.WALLHAVEN, WallpaperSource.WALLI,
-            WallpaperSource.OWN) else WallpaperSource.entries.toSet(),
-        collectionKey = route.collectionKey,   // NEW
+        stillOnly = route.stillOnly,
+        sources = if (route.wallhavenOnly) setOf(WallpaperSource.WALLHAVEN) else WallpaperSource.entries.toSet(),
+        collectionKey = route.collectionKey,
     )
 
     val wallpapers: Flow<PagingData<Wallpaper>> = preferences.filters
@@ -108,6 +110,9 @@ fun BrowseScreen(
             favoriteIds = favorites,
             onOpen = onOpenWallpaper,
             onToggleFavorite = viewModel::toggleFavorite,
+            emptyBody = stringResource(
+                if (viewModel.route.collectionKey == null) R.string.empty_results_body else R.string.empty_collection_body
+            ),
             contentPadding = PaddingValues(
                 start = Dimens.screenPadding,
                 end = Dimens.screenPadding,

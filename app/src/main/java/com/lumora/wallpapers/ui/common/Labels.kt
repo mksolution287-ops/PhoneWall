@@ -52,7 +52,11 @@ fun Wallpaper.metaLine(): String {
     return if (category == null) resolution else stringResource(R.string.meta_separator, resolution, category)
 }
 
-/** Wallhaven has no titles; the first tag reads best, then a generic fallback. */
 @Composable
-fun Wallpaper.displayTitle(): String =
-    tags.firstOrNull()?.name?.replaceFirstChar { it.titlecase() } ?: stringResource(R.string.wallpaper_untitled, id)
+fun Wallpaper.displayTitle(): String {
+    val label = title.trim().takeIf(String::isNotEmpty)
+        ?: tags.firstOrNull { it.name.isNotBlank() }?.name?.trim()
+    return label?.replaceFirstChar { it.titlecase() } ?: stringResource(
+        if (isLive) R.string.wallpaper_live_generic_title else R.string.wallpaper_generic_title,
+    )
+}

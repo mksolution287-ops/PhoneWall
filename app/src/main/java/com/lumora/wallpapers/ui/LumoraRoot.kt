@@ -20,6 +20,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import com.lumora.wallpapers.ui.components.GuideState
+import com.lumora.wallpapers.ui.components.GuideOverlay
+import com.lumora.wallpapers.ui.components.LocalGuide
+import com.lumora.wallpapers.ui.components.GuideStep
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -89,12 +97,16 @@ fun LumoraRoot() {
         }
     }
 
-    // OneSignal: ask for notification permission once the user is past splash/onboarding.
+    var notificationPromptRequested by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(currentTab != null) {
-        if (currentTab != null) OneSignal.Notifications.requestPermission(true)
+        if (currentTab != null && !notificationPromptRequested) {
+            notificationPromptRequested = true
+            OneSignal.Notifications.requestPermission(false)
+        }
     }
 
-    CompositionLocalProvider(LocalAds provides container.ads) {
+    val guide = remember { GuideState() }
+    CompositionLocalProvider(LocalAds provides container.ads, LocalGuide provides guide) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -111,22 +123,33 @@ fun LumoraRoot() {
                 Column(Modifier.navigationBarsPadding()) {
                     LumoraBottomBar(
                         selected = currentTab ?: TopLevelTab.HOME,
-                        onSelect = { tab -> navController.navigateToTab(tab) },
+                        onSelect = { tab -> if (tab != currentTab) navController.navigateToTab(tab) },
                     )
                     BannerAd()
                 }
             }
+            GuideOverlay(guide)
         }
     }
 }
 
 @Composable
 private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingValues) {
+    val guide = LocalGuide.current
     val ads = LocalAds.current
-    // Interstitial (when due per Remote Config) is shown first, then we navigate.
-    val openDetail: (Wallpaper) -> Unit = { wallpaper ->
-        val go = { navController.navigate(wallpaper.toDetailRoute()) }
-        if (ads != null) ads.showInterstitialThen("detail_open") { go() } else go()
+    var openingWallpaper by remember { mutableStateOf(false) }
+    val openDetail: (Wallpaper) -> Unit = open@{ wallpaper ->
+        val origin = navController.currentBackStackEntry ?: return@open
+        if (openingWallpaper || origin.destination.hasRoute(DetailRoute::class)) return@open
+        val proceed = {
+            openingWallpaper = false
+            if (navController.currentBackStackEntry === origin) {
+                if (guide.step == GuideStep.SELECT) guide.go(GuideStep.PREVIEW)
+                navController.navigate(wallpaper.toDetailRoute()) { launchSingleTop = true }
+            }
+        }
+        openingWallpaper = true
+        if (ads == null) proceed() else ads.showInterstitialThen("detail_open", proceed = proceed)
     }
     val openBrowse: (BrowseRoute) -> Unit = { navController.navigate(it) }
 
@@ -150,7 +173,7 @@ private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingV
         }
         composable<OnboardingRoute> {
             OnboardingScreen(
-                onFinished = { navController.navigate(HomeRoute) { popUpTo<OnboardingRoute> { inclusive = true } } },
+                onFinished = { guide.go(GuideStep.SELECT); navController.navigate(HomeRoute) { popUpTo<OnboardingRoute> { inclusive = true } } },
                 onBackToLanguage = {
                     navController.navigate(LanguageRoute()) { popUpTo<OnboardingRoute> { inclusive = true } }
                 },

@@ -50,6 +50,11 @@ import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.navigation.LanguageRoute
 import com.lumora.wallpapers.ui.theme.Dimens
+import com.lumora.wallpapers.ui.components.LocalGuide
+import com.lumora.wallpapers.ui.components.GuideStep
+import com.lumora.wallpapers.ui.components.guideTarget
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -98,9 +103,13 @@ fun LanguageScreen(
 ) {
     var selected by rememberSaveable { mutableStateOf(AppLanguage.current()) }
     val scope = rememberCoroutineScope()
+    val guide = LocalGuide.current
+    LaunchedEffect(Unit) { guide.go(GuideStep.LANGUAGE) }
+    DisposableEffect(Unit) { onDispose { if (guide.step == GuideStep.LANGUAGE) guide.go(null) } }
 
     val confirm: () -> Unit = {
         scope.launch {
+            guide.go(null)
             viewModel.markChosen()
             onContinue(viewModel.fromSettings)
             // Recreates the activity if the language actually changed; navigation state is restored.
@@ -161,7 +170,8 @@ fun LanguageScreen(
                 LanguageRow(
                     name = stringResource(lang.localizedName),
                     selected = lang == selected,
-                    onClick = { selected = lang },
+                    onClick = { selected = lang; guide.go(null) },
+                    modifier = if (lang == AppLanguage.ENGLISH) Modifier.guideTarget(GuideStep.LANGUAGE) else Modifier,
                 )
             }
         }
@@ -177,12 +187,13 @@ private fun LanguageRow(
     name: String,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(52.dp),
         shape = CircleShape,

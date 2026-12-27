@@ -57,12 +57,12 @@ enum class CuratedCollection(
     val query: String,
     @DrawableRes val cover: Int,
 ) {
-    AMOLED(R.string.collection_amoled_title, R.string.collection_amoled_desc, "modern", R.drawable.collection_amoled),
+    AMOLED(R.string.collection_amoled_title, R.string.collection_amoled_desc, "dark minimal", R.drawable.collection_amoled),
     NATURE(R.string.collection_nature_title, R.string.collection_nature_desc, "nature", R.drawable.collection_nature),
     SPACE(R.string.collection_space_title, R.string.collection_space_desc, "space", R.drawable.collection_space),
     ANIMALS(R.string.collection_animals_title, R.string.collection_animals_desc, "animals", R.drawable.collection_animal),
     NEON(R.string.collection_neon_title, R.string.collection_neon_desc, "neon", R.drawable.collection_neon),
-    MINIMAL(R.string.collection_minimal_title, R.string.collection_minimal_desc, "minimalism", R.drawable.collection_minimal),
+    MINIMAL(R.string.collection_minimal_title, R.string.collection_minimal_desc, "desert", R.drawable.collection_minimal),
     CITY(R.string.collection_city_title, R.string.collection_city_desc, "cityscape", R.drawable.collection_city),
     MOUNTAINS(R.string.collection_mountains_title, R.string.collection_mountains_desc, "mountains", R.drawable.collection_mountains),
     ANIME(R.string.collection_anime_title, R.string.collection_anime_desc, "anime", R.drawable.collection_anime),
@@ -85,8 +85,9 @@ fun CollectionsScreen(
             BrowseRoute(
                 title = titles.getValue(c),
                 query = c.query,
-                sorting = Sorting.FAVORITES.name,
-                collectionKey = c.query,
+                colors = if (c == CuratedCollection.AMOLED) "000000" else null,
+                sorting = Sorting.RELEVANCE.name,
+                stillOnly = true,
             )
         )
     }

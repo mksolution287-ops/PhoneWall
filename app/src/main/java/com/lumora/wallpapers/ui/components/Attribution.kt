@@ -70,7 +70,7 @@ fun WallpaperCredit(
             },
         )
 
-        WallpaperSource.WALLHAVEN, WallpaperSource.OWN, WallpaperSource.WALLI -> Text(
+        WallpaperSource.WALLHAVEN, WallpaperSource.OWN, WallpaperSource.WALLI, WallpaperSource.PHONEWALL -> Text(
             text = stringResource(R.string.detail_uploader, name),
             style = MaterialTheme.typography.bodyMedium,
             color = color,

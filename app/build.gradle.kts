@@ -48,11 +48,20 @@ android {
 
 // defaultConfig: replace the two PEXELS buildConfigFields
         buildConfigField("String", "PIXABAY_BASE_URL", "\"https://pixabay.com/\"")
+        buildConfigField("String", "PHONEWALL_BASE_URL", "\"https://phonewall-backend.onrender.com/api/v1/\"")
         buildConfigField("String", "PIXABAY_API_KEY", "\"$pixabayApiKey\"")
 
     }
 
     buildTypes {
+        debug {
+            providers.gradleProperty("phoneWallDebugBaseUrl").orNull?.let { url ->
+                require(url.matches(Regex("http://localhost:[0-9]+/api/v1/"))) {
+                    "phoneWallDebugBaseUrl must point to the localhost API over adb reverse"
+                }
+                buildConfigField("String", "PHONEWALL_BASE_URL", "\"$url\"")
+            }
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -80,6 +89,8 @@ ksp {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20090211")
     implementation("com.onesignal:OneSignal:[5.6.1, 5.99.99]")
 
     implementation(libs.androidx.core.ktx)

@@ -38,16 +38,34 @@ data class Wallpaper(
             id.isOwnId() -> WallpaperSource.OWN
             id.startsWith(PIXABAY_ID_PREFIX) -> WallpaperSource.PIXABAY
             id.startsWith(WALLI_ID_PREFIX) -> WallpaperSource.WALLI
+            id.isPhoneWallId() -> WallpaperSource.PHONEWALL
             else -> WallpaperSource.WALLHAVEN
         }
 
     val isLive: Boolean
-        get() = id.startsWith(PIXABAY_VIDEO_PREFIX) || id.startsWith(OWN_VIDEO_PREFIX)
+        get() = id.startsWith(PIXABAY_VIDEO_PREFIX) || id.startsWith(OWN_VIDEO_PREFIX) || id.startsWith(PHONEWALL_VIDEO_PREFIX)
 
     val aspectRatio: Float get() = if (width > 0 && height > 0) width.toFloat() / height else PHONE_RATIO
 
     val fileExtension: String
-        get() = downloadUrl.substringBefore('?').substringAfterLast('.', "jpg")
+        get() {
+            val path = downloadUrl.substringBefore('?').substringBefore('#')
+            val lastSegment = path.substringAfterLast('/')
+            val fromPath = lastSegment.substringAfterLast('.', "").lowercase()
+                .takeIf { it.length in 2..5 && it != lastSegment.lowercase() }
+            if (fromPath != null) return fromPath
+            return when (fileType.substringBefore(';').lowercase()) {
+                "video/mp4" -> "mp4"
+                "video/webm" -> "webm"
+                "video/quicktime" -> "mov"
+                "image/jpeg" -> "jpg"
+                "image/png" -> "png"
+                "image/webp" -> "webp"
+                "image/avif" -> "avif"
+                "image/gif" -> "gif"
+                else -> fileType.substringAfterLast('/').takeIf { it.length in 2..5 } ?: if (isLive) "mp4" else "jpg"
+            }
+        }
 
     private companion object {
         const val PHONE_RATIO = 9f / 19.5f
@@ -67,12 +85,15 @@ const val PIXABAY_VIDEO_PREFIX = "pixabay-v-"
 const val OWN_ID_PREFIX = "own-"
 const val OWN_VIDEO_PREFIX = "ownlive-"
 fun String.isOwnId() = startsWith(OWN_ID_PREFIX) || startsWith(OWN_VIDEO_PREFIX)
+const val PHONEWALL_ID_PREFIX = "phonewall-"
+const val PHONEWALL_VIDEO_PREFIX = "phonewall-v-"
+fun String.isPhoneWallId() = startsWith(PHONEWALL_ID_PREFIX) || startsWith(PHONEWALL_VIDEO_PREFIX)
 
 // add next to the other prefixes
 const val WALLI_ID_PREFIX = "walli-"
 
 // add WALLI
-enum class WallpaperSource { WALLHAVEN, PIXABAY, OWN, WALLI }
+enum class WallpaperSource { WALLHAVEN, PIXABAY, OWN, WALLI, PHONEWALL }
 
 fun WallpaperDto.toDomain() = Wallpaper(
 
@@ -121,12 +142,12 @@ enum class WallpaperCategory(val pixabay: String, val keyword: String) {
     ANIMALS("animals", "Animals"),
     BACKGROUNDS("backgrounds", "abstract"),
     PLACES("places", "landscape"),
-    TRAVEL("travel", "travel"),
+    TRAVEL("travel", "landscape"),
     BUILDINGS("buildings", "architecture"),
     FOOD("food", "food"),
-    SPORTS("sports", "sports"),
+    SPORTS("sports", "football"),
     TRANSPORTATION("transportation", "cars"),
-    SCIENCE("science", "space"),
+    SCIENCE("science", "science fiction"),
     COMPUTER("computer", "technology"),
     MUSIC("music", "music"),
     FEELINGS("feelings", "love"),
@@ -146,19 +167,24 @@ data class SearchQuery(
     /** Sources to mix. Tag searches (`id:123`) are Wallhaven-only, so they narrow this. */
     val sources: Set<WallpaperSource> = WallpaperSource.entries.toSet(),
     val collectionKey: String? = null,
+    val stillOnly: Boolean = false,
 ) {
     /** "111"-style flags in general/anime/people order. */
     val categoriesParam: String
         get() = ContentCategory.entries.joinToString("") { if (it in categories) "1" else "0" }
 
-    fun forWallhaven(): SearchQuery =
-        if (query.isNullOrBlank() && category != null) copy(query = category.keyword) else this
+    val keyword: String?
+        get() = query?.takeIf(String::isNotBlank) ?: category?.keyword
 
-    fun unified(): SearchQuery {
-        val term = (query?.takeIf { it.isNotBlank() } ?: category?.keyword)
-            ?.trim()
-            ?.lowercase()
-        return copy(query = term, category = null)
+    fun normalized(): SearchQuery = copy(
+        query = query?.trim()?.takeIf(String::isNotBlank),
+        collectionKey = collectionKey?.trim()?.takeIf(String::isNotBlank),
+    )
+
+    fun acceptsMedia(wallpaper: Wallpaper): Boolean = when {
+        live -> wallpaper.isLive
+        stillOnly || (keyword == null && collectionKey == null) -> !wallpaper.isLive
+        else -> true
     }
 
 }

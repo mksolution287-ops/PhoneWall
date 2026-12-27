@@ -1,13 +1,8 @@
 package com.lumora.wallpapers.ui.detail
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,10 +43,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,15 +60,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lumora.wallpapers.R
-import com.lumora.wallpapers.ads.LocalAds
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperTarget
 import com.lumora.wallpapers.ui.common.labelRes
 import com.lumora.wallpapers.ui.components.GlassIconButton
+import com.lumora.wallpapers.ui.components.BundledLiveAnimation
+import com.lumora.wallpapers.ui.components.GuideStep
+import com.lumora.wallpapers.ui.components.guideTarget
 import com.lumora.wallpapers.ui.components.LiveVideo
+import com.lumora.wallpapers.ui.components.rememberBundledLivePreview
 import com.lumora.wallpapers.ui.components.PrimaryButton
 import com.lumora.wallpapers.ui.components.WallpaperImage
-import com.lumora.wallpapers.ui.components.hasVideoFile
+import com.lumora.wallpapers.ui.components.tilePreviewUrl
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
 import kotlinx.coroutines.launch
@@ -89,7 +88,6 @@ private val previewPages = listOf(WallpaperTarget.HOME, WallpaperTarget.LOCK)
  * Swipe or use the tabs to switch; tap anywhere to hide the controls and see it clean.
  * Live wallpapers play their video here; Android's own picker chooses home or lock afterwards.
  *
- * Tapping any "Set ..." button first shows the interstitial ad, then starts applying.
  */
 @Composable
 fun WallpaperPreview(
@@ -101,121 +99,118 @@ fun WallpaperPreview(
     BackHandler(onBack = onClose)
     val pagerState = rememberPagerState { previewPages.size }
     val scope = rememberCoroutineScope()
-    var showControls by rememberSaveable { mutableStateOf(true) }
     val current = previewPages[pagerState.currentPage]
+    val clip = wallpaper.tilePreviewUrl
+    val bundled = rememberBundledLivePreview(wallpaper)
+    var retries by remember(clip) { mutableIntStateOf(0) }
+    var livePlaybackFailed by remember(clip, retries) { mutableStateOf(false) }
     val colors = LumoraTheme.colors
-
-    // Ad first, then the real apply. adPending stops double taps while the ad is on screen.
-    val ads = LocalAds.current
-    var adPending by remember { mutableStateOf(false) }
-    val applyAfterAd: (WallpaperTarget) -> Unit = { target ->
-        if (!adPending && !applying) {
-            if (ads != null) {
-                adPending = true
-                ads.showInterstitialThen("set_wallpaper_click", force = true) {
-                    adPending = false
-                    onApply(target)
-                }
-            } else {
-                onApply(target)
-            }
-        }
-    }
-    val canTap = !applying && !adPending
+    val canTap = !applying
 
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) { showControls = !showControls },
+            .background(MaterialTheme.colorScheme.background),
     ) {
         // The wallpaper itself stays still; only the mock UI on top changes, like a real device.
         WallpaperImage(
-            url = wallpaper.thumbUrl,
-            fullUrl = wallpaper.imageUrl,
+            url = bundled?.posterUrl ?: wallpaper.thumbUrl,
+            fallbackUrl = wallpaper.thumbUrl,
+            fullUrl = wallpaper.imageUrl.takeUnless { wallpaper.isLive },
+            backupUrl = wallpaper.downloadUrl.takeUnless { wallpaper.isLive },
             contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
             modifier = Modifier.fillMaxSize(),
         )
-        if (wallpaper.hasVideoFile) {
-            LiveVideo(url = wallpaper.downloadUrl, modifier = Modifier.fillMaxSize())
+        if (clip != null && !livePlaybackFailed) {
+            key(clip, retries) {
+                LiveVideo(
+                    url = clip,
+                    modifier = Modifier.fillMaxSize(),
+                    mimeType = wallpaper.fileType,
+                    onPlaybackError = { livePlaybackFailed = true },
+                )
+            }
+        } else if (bundled != null && android.os.Build.VERSION.SDK_INT >= 28) {
+            BundledLiveAnimation(bundled, Modifier.fillMaxSize())
         }
 
         HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
             when (previewPages[page]) {
                 WallpaperTarget.LOCK -> MockLockScreen()
-                else -> MockHomeScreen(bottomSpace = if (showControls) CONTROLS_HEIGHT else 0.dp)
+                else -> MockHomeScreen(bottomSpace = CONTROLS_HEIGHT)
             }
         }
 
-        AnimatedVisibility(visible = showControls, enter = fadeIn(), exit = fadeOut()) {
-            Box(Modifier.fillMaxSize()) {
-                // Top: close + Home/Lock tabs
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceSm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GlassIconButton(Icons.Filled.Close, stringResource(R.string.cd_close_preview), onClose, size = Dimens.touchTarget)
-                    Spacer(Modifier.weight(1f))
-                    PreviewTabs(
-                        selected = current,
-                        onSelect = { target ->
-                            scope.launch { pagerState.animateScrollToPage(previewPages.indexOf(target)) }
-                        },
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.width(Dimens.touchTarget))
-                }
+        Box(Modifier.fillMaxSize()) {
+            // Top: close + Home/Lock tabs
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = Dimens.spaceLg, vertical = Dimens.spaceSm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlassIconButton(Icons.Filled.Close, stringResource(R.string.cd_close_preview), onClose, size = Dimens.touchTarget)
+                Spacer(Modifier.weight(1f))
+                PreviewTabs(
+                    selected = current,
+                    onSelect = { target ->
+                        scope.launch { pagerState.animateScrollToPage(previewPages.indexOf(target)) }
+                    },
+                )
+                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(Dimens.touchTarget))
+            }
 
-                // Bottom: apply actions
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, colors.imageScrim)))
-                        .navigationBarsPadding()
-                        .padding(Dimens.screenPadding),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (!wallpaper.isLive) {
-                        Text(
-                            stringResource(R.string.preview_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onImageMuted,
-                        )
+            // Bottom: apply actions
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, colors.imageScrim)))
+                    .navigationBarsPadding()
+                    .padding(Dimens.screenPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (wallpaper.isLive && livePlaybackFailed) {
+                    Text(stringResource(R.string.preview_playback_unavailable), color = colors.onImage)
+                    androidx.compose.material3.TextButton(onClick = { retries++ }) {
+                        Text(stringResource(R.string.action_retry), color = colors.onImage)
                     }
-                    PrimaryButton(
-                        text = if (wallpaper.isLive) {
-                            stringResource(R.string.preview_set_live)
-                        } else {
-                            stringResource(R.string.preview_set_on, stringResource(current.labelRes()))
-                        },
-                        // Android's live-wallpaper picker lets the user choose home/lock itself.
-                        onClick = { applyAfterAd(if (wallpaper.isLive) WallpaperTarget.BOTH else current) },
-                        enabled = canTap,
-                        trailingIcon = null,
-                        modifier = Modifier.fillMaxWidth(),
+                }
+                if (!wallpaper.isLive) {
+                    Text(
+                        stringResource(R.string.preview_screen_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onImageMuted,
                     )
-                    if (!wallpaper.isLive) {
-                        Surface(
-                            onClick = { applyAfterAd(WallpaperTarget.BOTH) },
-                            enabled = canTap,
-                            shape = MaterialTheme.shapes.large,
-                            color = colors.glass,
-                            contentColor = colors.onImage,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(Dimens.buttonHeight),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(stringResource(R.string.preview_set_both), style = MaterialTheme.typography.labelLarge)
-                            }
+                }
+                PrimaryButton(
+                    text = if (wallpaper.isLive) {
+                        stringResource(R.string.preview_set_live)
+                    } else {
+                        stringResource(R.string.preview_set_on, stringResource(current.labelRes()))
+                    },
+                    // Android's live-wallpaper picker lets the user choose home/lock itself.
+                    onClick = { onApply(if (wallpaper.isLive) WallpaperTarget.BOTH else current) },
+                    enabled = canTap,
+                    trailingIcon = null,
+                    modifier = Modifier.fillMaxWidth().guideTarget(GuideStep.APPLY),
+                )
+                if (!wallpaper.isLive) {
+                    Surface(
+                        onClick = { onApply(WallpaperTarget.BOTH) },
+                        enabled = canTap,
+                        shape = MaterialTheme.shapes.large,
+                        color = colors.glass,
+                        contentColor = colors.onImage,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(Dimens.buttonHeight),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.preview_set_both), style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }

@@ -40,8 +40,9 @@ object LiveVideoCache {
     }
 
     /** Pass to `ExoPlayer.Builder(...).setMediaSourceFactory(...)`. */
-    fun mediaSourceFactory(context: Context): MediaSource.Factory {
+    fun mediaSourceFactory(context: Context, bypassCache: Boolean = false): MediaSource.Factory {
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
+        if (bypassCache) return DefaultMediaSourceFactory(http)
         val cached = CacheDataSource.Factory()
             .setCache(cache(context))
             .setUpstreamDataSourceFactory(http)

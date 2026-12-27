@@ -6,6 +6,9 @@ import androidx.room.Room
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
+import okio.Path.Companion.toOkioPath
 import com.google.firebase.firestore.FirebaseFirestore
 import com.lumora.wallpapers.data.local.LumoraDatabase
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
@@ -16,6 +19,7 @@ import com.lumora.wallpapers.data.remote.PixabayApi
 import com.lumora.wallpapers.data.remote.PixabayAuthInterceptor
 import com.lumora.wallpapers.data.remote.WallhavenApi
 import com.lumora.wallpapers.data.remote.WalliSource
+import com.lumora.wallpapers.data.remote.PhoneWallSource
 import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.live.LiveWallpaperApplier
 import com.lumora.wallpapers.system.AutoWallpaperScheduler
@@ -51,8 +55,8 @@ class AppContainer(context: Context) {
     }
 
     private val baseClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
     private val apiClient: OkHttpClient = baseClient.newBuilder()
@@ -92,6 +96,17 @@ class AppContainer(context: Context) {
             add(OkHttpNetworkFetcherFactory(callFactory = { baseClient }))
             add(VideoFrameDecoder.Factory())
         }
+        .memoryCache {
+            MemoryCache.Builder()
+                .maxSizePercent(context, 0.20)
+                .build()
+        }
+        .diskCache {
+            DiskCache.Builder()
+                .directory(context.cacheDir.resolve("coil_wallpapers").toOkioPath())
+                .maxSizeBytes(256L * 1024L * 1024L)
+                .build()
+        }
         .crossfade(true)
         .build()
 
@@ -101,12 +116,14 @@ class AppContainer(context: Context) {
     // Plain client on purpose: apiClient's interceptors add the Wallhaven/Pixabay keys,
     // and those must not be sent to the Walli host.
     private val walliSource = WalliSource(baseClient)   // defaults to https://walli-api-ruddy.vercel.app/
+    private val phoneWallSource = PhoneWallSource(baseClient)
 
     val repository = WallpaperRepository(
         wallhaven = api,
         pixabay = pixabayApi,
         own = ownSource,
         walli = walliSource,
+        phoneWall = phoneWallSource,
         favoritesDao = database.favoritesDao(),
         pixabayEnabled = BuildConfig.PIXABAY_API_KEY.isNotBlank(),
     )

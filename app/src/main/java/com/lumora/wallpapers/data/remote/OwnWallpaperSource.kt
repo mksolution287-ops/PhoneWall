@@ -47,9 +47,8 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
         else query.query.orEmpty().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val category = query.category?.pixabay
 // Collections show photos AND live items, like a text search.
-        val searching = words.isNotEmpty() || collectionKey != null
 
-        val byKind = all.filter { if (query.live) it.wallpaper.isLive else (searching || !it.wallpaper.isLive) }
+        val byKind = all.filter { query.acceptsMedia(it.wallpaper) }
         val byCollection = byKind.filter { collectionKey == null || collectionKey in it.collections }
         val byCategory = byCollection.filter { category == null || it.wallpaper.category == category }
         val byWords = byCategory.filter { e -> words.all { it in e.haystack } }
@@ -114,6 +113,9 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
     }
 
     private fun DocumentSnapshot.toEntry(): Entry? {
+        if (get("deletedAt") != null || getString("status")?.let { it != "published" } == true) return null
+        val original = get("original") as? Map<*, *>
+        if (!(original?.get("fileId") as? String).isNullOrBlank()) return null
         val image = getString("imageUrl")?.trim()?.takeIf { it.isNotEmpty() }?.toCdnUrl()
         if (image == null) {
             Log.w(TAG, "skip $id: missing imageUrl")
@@ -121,6 +123,10 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
         }
         val live = getBoolean("isLive") == true
         val video = getString("videoUrl")?.trim()?.takeIf { it.isNotEmpty() }?.toCdnUrl()
+        if (image.isLocalOnlyMediaUrl() || video?.isLocalOnlyMediaUrl() == true) {
+            Log.w(TAG, "skip $id: media URL points to a local development host")
+            return null
+        }
         if (live && video == null) {
             Log.w(TAG, "skip $id: isLive is true but videoUrl is missing")
             return null
@@ -176,9 +182,16 @@ class OwnWallpaperSource(private val db: FirebaseFirestore) {
      * that serves the actual file. Any other URL is returned unchanged.
      */
     private fun String.toCdnUrl(): String {
-        val match = GITHUB_FILE_URL.matchEntire(this) ?: return this
+        val normalized = replace("https://cdn.js.delivr.net/gh/", "https://cdn.jsdelivr.net/gh/")
+            .replace("/gh/mksolution287-ops/phonewall/-wallpaper@", "/gh/mksolution287-ops/phonewall-wallpaper@")
+        val match = GITHUB_FILE_URL.matchEntire(normalized) ?: return normalized
         val (user, repo, branch, path) = match.destructured
         return "https://cdn.jsdelivr.net/gh/$user/$repo@$branch/$path"
+    }
+
+    private fun String.isLocalOnlyMediaUrl(): Boolean {
+        val host = runCatching { java.net.URI(this).host?.lowercase() }.getOrNull().orEmpty()
+        return host == "localhost" || host == "127.0.0.1" || host == "0.0.0.0" || host == "10.0.2.2"
     }
 
     /**

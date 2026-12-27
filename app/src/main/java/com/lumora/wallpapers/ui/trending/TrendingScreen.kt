@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -41,6 +42,10 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.lumora.wallpapers.ads.LocalAds
+import com.lumora.wallpapers.ads.NativeAdSize
+import com.lumora.wallpapers.ads.NativeAdSlot
+import androidx.compose.runtime.collectAsState
 import com.lumora.wallpapers.R
 import com.lumora.wallpapers.data.model.SearchQuery
 import com.lumora.wallpapers.data.model.Sorting
@@ -52,6 +57,7 @@ import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.ui.common.asAppError
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.common.metaLine
+import com.lumora.wallpapers.ui.common.displayTitle
 import com.lumora.wallpapers.ui.components.Badge
 import com.lumora.wallpapers.ui.components.ChipRow
 import com.lumora.wallpapers.ui.components.ErrorState
@@ -65,11 +71,13 @@ import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -84,23 +92,31 @@ enum class TrendingRange(@StringRes val label: Int, val topRange: TopRange) {
 @OptIn(ExperimentalCoroutinesApi::class)
 class TrendingViewModel(
     private val repository: WallpaperRepository,
-    preferences: UserPreferencesRepository,
+    private val savedState: SavedStateHandle,
+    private val preferences: UserPreferencesRepository,
 ) : ViewModel() {
 
-    private val _range = MutableStateFlow(TrendingRange.TODAY)
-    val range: StateFlow<TrendingRange> = _range.asStateFlow()
+    data class Feed(val range: TrendingRange, val pages: Flow<PagingData<Wallpaper>>)
+    private var feedJob = SupervisorJob(viewModelScope.coroutineContext[Job])
+    private val currentFeed = MutableStateFlow(createFeed(savedState["rangeKey"] ?: TrendingRange.TODAY))
+    val feed = currentFeed.asStateFlow()
 
     val favoriteIds: StateFlow<Set<String>> =
         repository.favoriteIds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    val wallpapers: Flow<PagingData<Wallpaper>> = combine(_range, preferences.filters) { r, f -> r to f }
-        .flatMapLatest { (range, filters) ->
+    private fun createFeed(range: TrendingRange): Feed {
+        val scope = CoroutineScope(viewModelScope.coroutineContext + feedJob)
+        return Feed(range, preferences.filters.flatMapLatest { filters ->
             repository.pager(SearchQuery(sorting = Sorting.TOPLIST, topRange = range.topRange).withFilters(filters))
-        }
-        .cachedIn(viewModelScope)
+        }.cachedIn(scope))
+    }
 
     fun selectRange(range: TrendingRange) {
-        _range.value = range
+        if (currentFeed.value.range == range) return
+        savedState["rangeKey"] = range
+        feedJob.cancel()
+        feedJob = SupervisorJob(viewModelScope.coroutineContext[Job])
+        currentFeed.value = createFeed(range)
     }
 
     fun toggleFavorite(wallpaper: Wallpaper) {
@@ -108,7 +124,7 @@ class TrendingViewModel(
     }
 
     companion object {
-        val Factory = lumoraViewModelFactory { c, _ -> TrendingViewModel(c.repository, c.preferences) }
+        val Factory = lumoraViewModelFactory { c, state -> TrendingViewModel(c.repository, state, c.preferences) }
     }
 }
 
@@ -118,11 +134,24 @@ fun TrendingScreen(
     onOpenWallpaper: (Wallpaper) -> Unit,
     viewModel: TrendingViewModel = viewModel(factory = TrendingViewModel.Factory),
 ) {
-    val trending = viewModel.wallpapers.collectAsLazyPagingItems()
+    val activeFeed by viewModel.feed.collectAsStateWithLifecycle()
+    val trending = activeFeed.pages.collectAsLazyPagingItems()
     val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
-    val range by viewModel.range.collectAsStateWithLifecycle()
+    val range = activeFeed.range
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val listState = rememberLazyListState()
+    val ads = LocalAds.current
+    val config = ads?.config?.collectAsState()?.value
+    val ready = ads?.ready?.collectAsState()?.value == true
+    val adSizes = if (ready && config?.adsEnabled == true) listOfNotNull(
+        NativeAdSize.STANDARD.takeIf { config.nativeStandardEnabled },
+        NativeAdSize.LARGE.takeIf { config.nativeLargeEnabled },
+    ) else emptyList()
+    val every = (config?.nativeEveryNItems ?: 8L).coerceIn(2L, Int.MAX_VALUE.toLong() - 1).toInt()
+    val adCount = if (adSizes.isNotEmpty() && trending.itemCount > 0) (trending.itemCount - 1) / every else 0
+    fun isAd(position: Int) = adCount > 0 && position % (every + 1) == every
+    fun wallpaperIndex(position: Int) = if (adCount == 0) position else position - position / (every + 1)
+
 
     LazyColumn(
         state = listState,
@@ -143,7 +172,12 @@ fun TrendingScreen(
                     items = TrendingRange.entries,
                     selected = range,
                     label = { stringResource(it.label) },
-                    onSelect = viewModel::selectRange,
+                    onSelect = { selected ->
+                        if (selected != range) {
+                            viewModel.selectRange(selected)
+                            listState.requestScrollToItem(0)
+                        }
+                    },
                     contentPadding = PaddingValues(0.dp),
                 )
             }
@@ -160,7 +194,22 @@ fun TrendingScreen(
             }
         }
 
-        items(count = trending.itemCount) { index ->
+        items(
+            count = trending.itemCount + adCount,
+            key = { position ->
+                if (isAd(position)) "trending-ad-$position"
+                else {
+                    val index = wallpaperIndex(position)
+                    trending.peek(index)?.id?.let { "trending-wallpaper-$it" } ?: "trending-placeholder-$index"
+                }
+            },
+            contentType = { position -> if (isAd(position)) "native-ad" else "wallpaper" },
+        ) { position ->
+            if (isAd(position)) {
+                NativeAdSlot(size = adSizes[position / (every + 1) % adSizes.size])
+                return@items
+            }
+            val index = wallpaperIndex(position)
             val wallpaper = trending[index] ?: return@items
             val isFavorite = wallpaper.id in favorites
             if (index == 0) {
@@ -176,12 +225,16 @@ fun TrendingScreen(
             }
         }
 
-        if (trending.loadState.append is LoadState.Loading) {
-            item {
+        when (val append = trending.loadState.append) {
+            is LoadState.Loading -> item {
                 Box(Modifier.fillMaxWidth().padding(Dimens.spaceLg), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                 }
             }
+            is LoadState.Error -> item {
+                ErrorState(append.error.asAppError(), onRetry = trending::retry)
+            }
+            is LoadState.NotLoading -> Unit
         }
     }
 }
@@ -224,7 +277,7 @@ private fun TopTrendingCard(wallpaper: Wallpaper, onOpen: () -> Unit) {
             verticalAlignment = Alignment.Bottom,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-                Text(wallpaper.resolution, style = MaterialTheme.typography.headlineSmall, color = onImage)
+                Text(wallpaper.displayTitle(), style = MaterialTheme.typography.headlineSmall, color = onImage)
                 Text(wallpaper.metaLine(), style = MaterialTheme.typography.bodySmall, color = LumoraTheme.colors.onImageMuted)
             }
             Button(
@@ -266,13 +319,15 @@ private fun TrendingRow(
             )
             WallpaperImage(
                 url = wallpaper.smallThumbUrl,
+                fallbackUrl = wallpaper.thumbUrl,
+                backupUrl = wallpaper.imageUrl,
                 contentDescription = null,
                 modifier = Modifier
                     .size(56.dp)
                     .clip(MaterialTheme.shapes.small),
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(wallpaper.resolution, style = MaterialTheme.typography.titleSmall, color = scheme.onBackground)
+                Text(wallpaper.displayTitle(), style = MaterialTheme.typography.titleSmall, color = scheme.onBackground)
                 Text(wallpaper.metaLine(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             }
             FavoriteButton(isFavorite = isFavorite, onToggle = onToggleFavorite)

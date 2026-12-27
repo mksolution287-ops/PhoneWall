@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -53,10 +52,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.toRoute
-import coil3.compose.AsyncImage
 import com.lumora.wallpapers.R
 import com.lumora.wallpapers.ads.AdsManager
 import com.lumora.wallpapers.ads.BannerAd
+import com.lumora.wallpapers.ads.LocalAds
+import androidx.compose.runtime.rememberUpdatedState
 import com.lumora.wallpapers.data.model.Sorting
 import com.lumora.wallpapers.data.model.Tag
 import com.lumora.wallpapers.data.model.Wallpaper
@@ -71,13 +71,18 @@ import com.lumora.wallpapers.ui.common.metaLine
 import com.lumora.wallpapers.ui.components.ColorDot
 import com.lumora.wallpapers.ui.components.FavoriteButton
 import com.lumora.wallpapers.ui.components.GlassIconButton
+import com.lumora.wallpapers.ui.components.BundledLiveAnimation
+import com.lumora.wallpapers.ui.components.LocalGuide
+import com.lumora.wallpapers.ui.components.GuideStep
+import com.lumora.wallpapers.ui.components.guideTarget
 import com.lumora.wallpapers.ui.components.LiveVideo
+import com.lumora.wallpapers.ui.components.rememberBundledLivePreview
 import com.lumora.wallpapers.ui.components.PrimaryButton
 import com.lumora.wallpapers.ui.components.SecondaryButton
 import com.lumora.wallpapers.ui.components.WallpaperCredit
 import com.lumora.wallpapers.ui.components.WallpaperImage
 import com.lumora.wallpapers.ui.components.bottomScrim
-import com.lumora.wallpapers.ui.components.hasVideoFile
+import com.lumora.wallpapers.ui.components.tilePreviewUrl
 import com.lumora.wallpapers.ui.navigation.BrowseRoute
 import com.lumora.wallpapers.ui.navigation.DetailRoute
 import com.lumora.wallpapers.ui.navigation.toWallpaper
@@ -94,7 +99,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
-import com.lumora.wallpapers.ads.LocalAds
 
 class DetailViewModel(
     route: DetailRoute,
@@ -150,8 +154,20 @@ class DetailViewModel(
     }
 
     fun download(title: String) {
-        val result = downloader.download(_wallpaper.value, title)
-        _messages.trySend(if (result.isSuccess) R.string.msg_download_started else R.string.msg_download_failed)
+        viewModelScope.launch {
+            val result = downloader.download(_wallpaper.value, title)
+            val id = result.getOrNull()
+            if (id == null) {
+                _messages.send(R.string.msg_download_failed)
+                return@launch
+            }
+            _messages.send(R.string.msg_download_started)
+            when (downloader.awaitDownload(id)) {
+                true -> _messages.send(R.string.msg_download_complete)
+                false -> _messages.send(R.string.msg_download_failed)
+                null -> Unit
+            }
+        }
     }
 
     fun storagePermissionDenied() {
@@ -178,18 +194,25 @@ fun DetailScreen(
     viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory),
 ) {
     val wallpaper by viewModel.wallpaper.collectAsStateWithLifecycle()
+    var failedClip by remember(wallpaper.id) { mutableStateOf<String?>(null) }
+    val clip = wallpaper.tilePreviewUrl
+    val bundled = rememberBundledLivePreview(wallpaper)
     val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
     val applying by viewModel.applying.collectAsStateWithLifecycle()
+    val guide = LocalGuide.current
     var showPreview by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    val ads = LocalAds.current
-    val downloadTitle = stringResource(R.string.cd_wallpaper, wallpaper.resolution)
+    val downloadTitle = wallpaper.displayTitle()
 
+    val ads by rememberUpdatedState(LocalAds.current)
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { res ->
             when (res) {
-                R.string.msg_wallpaper_set,
+                R.string.msg_wallpaper_set -> {
+                    showPreview = false
+                    ads?.showInterstitialThen("wallpaper_applied", force = true) {}
+                }
                 R.string.msg_live_opened -> showPreview = false
             }
             snackbar.showSnackbar(context.getString(res))
@@ -213,16 +236,24 @@ fun DetailScreen(
             .background(MaterialTheme.colorScheme.background),
     ) {
         // Thumbnail first for an instant preview; then the full image, or the looping video for live wallpapers.
-        WallpaperImage(url = wallpaper.thumbUrl, contentDescription = null, modifier = Modifier.fillMaxSize())
-        if (wallpaper.hasVideoFile && !showPreview) {
-            LiveVideo(url = wallpaper.downloadUrl, modifier = Modifier.fillMaxSize())
-        } else if (!wallpaper.hasVideoFile) {
-            AsyncImage(
-                model = wallpaper.imageUrl,
-                contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
-                contentScale = ContentScale.Crop,
+        WallpaperImage(
+            url = bundled?.posterUrl ?: wallpaper.thumbUrl,
+            fallbackUrl = wallpaper.thumbUrl,
+            fullUrl = wallpaper.imageUrl.takeUnless { wallpaper.isLive },
+            backupUrl = wallpaper.downloadUrl.takeUnless { wallpaper.isLive },
+            contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
+            modifier = Modifier.fillMaxSize(),
+            allowRetry = !wallpaper.isLive,
+        )
+        if (clip != null && !showPreview && failedClip != clip) {
+            LiveVideo(
+                url = clip,
                 modifier = Modifier.fillMaxSize(),
+                mimeType = wallpaper.fileType,
+                onPlaybackError = { failedClip = clip },
             )
+        } else if (bundled != null && !showPreview && Build.VERSION.SDK_INT >= 28) {
+            BundledLiveAnimation(bundled, Modifier.fillMaxSize())
         }
         Box(Modifier.fillMaxSize().bottomScrim(LumoraTheme.colors.imageScrim, 0.45f))
 
@@ -268,29 +299,32 @@ fun DetailScreen(
 //                })
 //            }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd)) {
+            BannerAd(modifier = Modifier.fillMaxWidth())
+
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                 SecondaryButton(
                     text = stringResource(R.string.detail_download),
                     onClick = onDownload,
                     leadingIcon = Icons.Outlined.Download,
                     modifier = Modifier.weight(1f),
+                    compact = true,
                 )
                 PrimaryButton(
-                    text = stringResource(R.string.detail_set_wallpaper),
-                    onClick = { showPreview = true },
+                    text = stringResource(R.string.detail_preview_and_set),
+                    onClick = { showPreview = true; if (guide.step == GuideStep.PREVIEW) guide.go(GuideStep.APPLY) },
                     enabled = !applying,
                     trailingIcon = null,
-                    modifier = Modifier.weight(1.4f),
+                    modifier = Modifier.weight(1.65f).guideTarget(GuideStep.PREVIEW),
+                    compact = true,
                 )
             }
-            BannerAd(modifier = Modifier.fillMaxWidth())
         }
 
         if (showPreview) {
             WallpaperPreview(
                 wallpaper = wallpaper,
                 applying = applying,
-                onApply = viewModel::apply,
+                onApply = { target -> guide.go(null); viewModel.apply(target) },
                 onClose = { showPreview = false },
             )
         }

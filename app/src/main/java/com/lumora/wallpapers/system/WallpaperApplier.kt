@@ -15,6 +15,8 @@ import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.data.model.WallpaperTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 
 /** Downloads the full-size image and applies it with WallpaperManager. (Live wallpapers use LiveWallpaperApplier.) */
@@ -51,7 +53,7 @@ class WallpaperApplier(
 class WallpaperDownloader(private val context: Context) {
     fun download(wallpaper: Wallpaper, title: String): Result<Long> = runCatching {
         val safeId = wallpaper.id.replace(Regex("[^A-Za-z0-9_-]"), "")
-        val fileName = "$FOLDER/$safeId.${wallpaper.fileExtension}"
+        val fileName = "$FOLDER/$safeId-${System.currentTimeMillis()}.${wallpaper.fileExtension}"
         val directory = if (wallpaper.isLive) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
         val mime = if (wallpaper.isLive) "video/mp4" else wallpaper.fileType.ifBlank { "image/*" }
         val request = DownloadManager.Request(Uri.parse(wallpaper.downloadUrl))
@@ -61,6 +63,22 @@ class WallpaperDownloader(private val context: Context) {
             .setDestinationInExternalPublicDir(directory, fileName)
         val manager = context.getSystemService(DownloadManager::class.java)
         manager.enqueue(request)
+    }
+
+    suspend fun awaitDownload(id: Long): Boolean? = withContext(Dispatchers.IO) {
+        val manager = context.getSystemService(DownloadManager::class.java)
+        withTimeoutOrNull(120_000L) {
+            while (true) {
+                val status = manager.query(DownloadManager.Query().setFilterById(id))?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) else null
+                }
+                if (status == DownloadManager.STATUS_SUCCESSFUL) return@withTimeoutOrNull true
+                if (status == DownloadManager.STATUS_FAILED || status == null) return@withTimeoutOrNull false
+                delay(1000)
+            }
+            @Suppress("UNREACHABLE_CODE")
+            false
+        }
     }
 
     private companion object {

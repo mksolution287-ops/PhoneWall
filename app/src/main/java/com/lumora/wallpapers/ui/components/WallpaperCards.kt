@@ -1,6 +1,5 @@
 package com.lumora.wallpapers.ui.components
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,15 +14,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.BrokenImage
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,10 +40,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.video.VideoFrameDecoder
 import coil3.video.videoFrameMillis
@@ -82,21 +91,68 @@ fun WallpaperImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     fullUrl: String? = null,
+    fallbackUrl: String? = null,
+    backupUrl: String? = null,
+    allowRetry: Boolean = false,
+    onUnavailable: (() -> Unit)? = null,
 ) {
+    val candidates = remember(url, fallbackUrl, backupUrl, fullUrl) {
+        listOfNotNull(url, fallbackUrl, backupUrl, fullUrl).filter(String::isNotBlank).distinct()
+    }
+    var retry by remember(candidates) { mutableIntStateOf(0) }
+    var candidateIndex by remember(candidates, retry) { mutableIntStateOf(0) }
+    var loaded by remember(candidates, retry) { mutableStateOf(false) }
+    var failed by remember(candidates, retry) { mutableStateOf(false) }
+    val current = candidates.getOrNull(candidateIndex)
     Box(modifier.background(LumoraTheme.colors.surfaceHigh)) {
-        AsyncImage(
-            model = rememberImageModel(url),
-            contentDescription = contentDescription,
-            contentScale = contentScale,
-            modifier = Modifier.matchParentSize(),
-        )
-        if (fullUrl != null && fullUrl != url) {
-            AsyncImage(
-                model = rememberImageModel(fullUrl),
-                contentDescription = null,
-                contentScale = contentScale,
-                modifier = Modifier.matchParentSize(),
+        if (current != null) {
+            key(current, retry) {
+                AsyncImage(
+                    model = rememberImageModel(current),
+                    contentDescription = contentDescription,
+                    contentScale = contentScale,
+                    modifier = Modifier.matchParentSize(),
+                    onState = { state ->
+                        when (state) {
+                            is AsyncImagePainter.State.Success -> loaded = true
+                            is AsyncImagePainter.State.Error -> {
+                                if (candidateIndex < candidates.lastIndex) candidateIndex++
+                                else { failed = true; onUnavailable?.invoke() }
+                            }
+                            else -> Unit
+                        }
+                    },
+                )
+            }
+            if (loaded && !fullUrl.isNullOrBlank() && fullUrl != current) {
+                AsyncImage(
+                    model = rememberImageModel(fullUrl),
+                    contentDescription = null,
+                    contentScale = contentScale,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+        }
+        if (current != null && !loaded && !failed) {
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center).size(26.dp),
+                color = LumoraTheme.colors.onImage.copy(alpha = 0.85f),
+                strokeWidth = 2.dp,
             )
+        }
+        if (failed) {
+            if (allowRetry) {
+                TextButton(onClick = { retry++ }, modifier = Modifier.align(Alignment.Center)) {
+                    Text(stringResource(R.string.action_retry))
+                }
+            } else {
+                Icon(
+                    imageVector = Icons.Outlined.BrokenImage,
+                    contentDescription = stringResource(R.string.wallpaper_media_unavailable),
+                    modifier = Modifier.align(Alignment.Center).size(28.dp),
+                    tint = LumoraTheme.colors.onImage.copy(alpha = 0.75f),
+                )
+            }
         }
     }
 }
@@ -160,25 +216,43 @@ fun WallpaperCard(
     label: String? = null,
     shape: Shape = MaterialTheme.shapes.large,
     overlay: @Composable BoxScope.() -> Unit = {},
+    previewVisible: Boolean = true,
+    onUnavailable: (() -> Unit)? = null,
 ) {
+    val description = stringResource(
+        if (wallpaper.isLive) R.string.cd_live_wallpaper else R.string.cd_wallpaper,
+        wallpaper.resolution,
+    )
     Box(
         modifier = modifier
             .clip(shape)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
     ) {
+        val bundled = rememberBundledLivePreview(wallpaper)
+        val clip = wallpaper.tilePreviewUrl
+        var posterFailed by remember(wallpaper.id) { mutableStateOf(false) }
+        var clipFailed by remember(wallpaper.id) { mutableStateOf(false) }
         WallpaperImage(
-            url = wallpaper.thumbUrl,
-            contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
+            url = bundled?.posterUrl ?: wallpaper.thumbUrl,
+            contentDescription = null,
             modifier = Modifier.fillMaxSize(),
+            fallbackUrl = if (bundled != null) wallpaper.thumbUrl else wallpaper.imageUrl,
+            backupUrl = wallpaper.downloadUrl.takeUnless { wallpaper.isLive },
+            allowRetry = onUnavailable == null,
+            onUnavailable = if (bundled == null) {{
+                posterFailed = true
+                if (!wallpaper.isLive || clip == null || clipFailed) onUnavailable?.invoke()
+            }} else null,
         )
-        // Live wallpapers play inside the tile, over the still thumbnail.
-        val tilePreview = wallpaper.tilePreviewUrl
-        if (wallpaper.isLive) {
-            LaunchedEffect(wallpaper.id) {
-                Log.d("LiveTile", "${wallpaper.id} tilePreview=$tilePreview download=${wallpaper.downloadUrl} preview=${wallpaper.previewUrl}")
+        if (bundled != null && previewVisible && android.os.Build.VERSION.SDK_INT >= 28) {
+            BundledLiveAnimation(bundled, Modifier.fillMaxSize())
+        } else if (clip != null && (bundled == null || android.os.Build.VERSION.SDK_INT < 28)) {
+            LiveTilePreview(clip, Modifier.fillMaxSize(), wallpaper.fileType, previewVisible) {
+                clipFailed = true
+                if (posterFailed) onUnavailable?.invoke()
             }
         }
-        tilePreview?.let { LiveTilePreview(url = it, modifier = Modifier.fillMaxSize()) }
         if (label != null) {
             Box(
                 Modifier

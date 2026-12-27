@@ -25,7 +25,8 @@ data class BrowseRoute(
     val live: Boolean = false,
     /** Tag searches use Wallhaven tag IDs, so they skip Pexels. */
     val wallhavenOnly: Boolean = false,
-    val collectionKey: String? = null
+    val collectionKey: String? = null,
+    val stillOnly: Boolean = false,
 )
 
 /** Carries enough to render instantly; full details load in the background. */
@@ -38,13 +39,21 @@ data class DetailRoute(
     val height: Int,
     val resolution: String,
     val category: String,
+    val downloadUrl: String = "",
+    val previewUrl: String = "",
+    val fileType: String = "",
+    val title: String = "",
 )
 
-fun Wallpaper.toDetailRoute() = DetailRoute(id, imageUrl, thumbUrl, width, height, resolution, category)
+fun Wallpaper.toDetailRoute() = DetailRoute(
+    id, imageUrl, thumbUrl, width, height, resolution, category,
+    downloadUrl = downloadUrl, previewUrl = previewUrl, fileType = fileType, title = title,
+)
 
 fun DetailRoute.toWallpaper() = Wallpaper(
     id = id, imageUrl = imageUrl, thumbUrl = thumbUrl, width = width, height = height,
     resolution = resolution, category = category,
+    downloadUrl = downloadUrl.ifBlank { imageUrl }, previewUrl = previewUrl, fileType = fileType, title = title,
 )
 
 val TopLevelTab.route: Any

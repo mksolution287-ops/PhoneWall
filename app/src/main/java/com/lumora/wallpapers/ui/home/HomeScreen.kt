@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Icon
@@ -32,7 +33,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.TextButton
+import com.lumora.wallpapers.ui.components.LocalGuide
+import com.lumora.wallpapers.ui.components.GuideStep
+import com.lumora.wallpapers.ui.components.guideTarget
+import com.lumora.wallpapers.ui.common.displayTitle
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -71,12 +79,14 @@ import com.lumora.wallpapers.ui.navigation.BrowseRoute
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -96,7 +106,7 @@ enum class HomeCategory(
     ALL(R.string.category_all),
     LIVE(R.string.category_live, live = true),
     ABSTRACT(R.string.category_abstract, query = "abstract"),
-    AMOLED(R.string.category_amoled, query = "amoled"),
+    AMOLED(R.string.category_amoled, query = "dark minimal"),
     NATURE(R.string.category_nature, category = WallpaperCategory.NATURE),
     SPACE(R.string.category_space, query = "space"),
     MINIMAL(R.string.category_minimal, query = "minimalism"),
@@ -110,18 +120,31 @@ enum class HomeCategory(
     SPORTS(R.string.category_sports, category = WallpaperCategory.SPORTS),
     SCIENCE(R.string.category_science, category = WallpaperCategory.SCIENCE),
     MUSIC(R.string.category_music, category = WallpaperCategory.MUSIC),
-    FASHION(R.string.category_fashion, category = WallpaperCategory.FASHION),
+    FASHION(R.string.category_fashion, category = WallpaperCategory.FASHION);
+
+    fun feedQuery() = SearchQuery(
+        query = query,
+        category = category,
+        live = live,
+        stillOnly = !live,
+        colors = if (this == AMOLED) "000000" else null,
+        sorting = if (this == ALL || live) Sorting.DATE_ADDED else Sorting.RELEVANCE,
+    )
 }
+
+data class HomeFeed(val category: HomeCategory, val pages: Flow<PagingData<Wallpaper>>)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val repository: WallpaperRepository,
+    private val savedState: SavedStateHandle,
     private val preferences: UserPreferencesRepository,
     private val analytics: AppAnalytics,
 ) : ViewModel() {
 
-    private val _category = MutableStateFlow(HomeCategory.ALL)
-    val category: StateFlow<HomeCategory> = _category.asStateFlow()
+    private var feedJob = SupervisorJob(viewModelScope.coroutineContext[Job])
+    private val _feed = MutableStateFlow(createFeed(savedState["categoryKey"] ?: HomeCategory.ALL))
+    val feed: StateFlow<HomeFeed> = _feed.asStateFlow()
 
     private val _wallpaperOfDay = MutableStateFlow<UiState<Wallpaper>>(UiState.Loading)
     val wallpaperOfDay: StateFlow<UiState<Wallpaper>> = _wallpaperOfDay.asStateFlow()
@@ -129,25 +152,24 @@ class HomeViewModel(
     val favoriteIds: StateFlow<Set<String>> =
         repository.favoriteIds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    val feed: Flow<PagingData<Wallpaper>> = combine(_category, preferences.filters) { cat, filters -> cat to filters }
-        .flatMapLatest { (cat, filters) ->
-            repository.pager(
-                SearchQuery(
-                    query = cat.query,
-                    category = cat.category,
-                    live = cat.live,
-                    sorting = Sorting.DATE_ADDED,
-                ).withFilters(filters),
-            )
-        }
-        .cachedIn(viewModelScope)
+    private fun createFeed(category: HomeCategory): HomeFeed {
+        val scope = CoroutineScope(viewModelScope.coroutineContext + feedJob)
+        val pages = preferences.filters.flatMapLatest { filters ->
+            repository.pager(category.feedQuery().withFilters(filters))
+        }.cachedIn(scope)
+        return HomeFeed(category, pages)
+    }
 
     init {
         loadWallpaperOfDay()
     }
 
     fun selectCategory(category: HomeCategory) {
-        _category.value = category
+        if (_feed.value.category == category) return
+        savedState["categoryKey"] = category
+        feedJob.cancel()
+        feedJob = SupervisorJob(viewModelScope.coroutineContext[Job])
+        _feed.value = createFeed(category)
         analytics.log(Ev.CATEGORY_OPEN, Prm.CATEGORY to category.name.lowercase(), Prm.SOURCE to "home_chip")
     }
 
@@ -170,7 +192,7 @@ class HomeViewModel(
     }
 
     companion object {
-        val Factory = lumoraViewModelFactory { c, _ -> HomeViewModel(c.repository, c.preferences, c.analytics) }
+        val Factory = lumoraViewModelFactory { c, state -> HomeViewModel(c.repository, state, c.preferences, c.analytics) }
     }
 }
 
@@ -181,21 +203,34 @@ fun HomeScreen(
     onBrowse: (BrowseRoute) -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
-    val feed = viewModel.feed.collectAsLazyPagingItems()
+    val activeFeed by viewModel.feed.collectAsStateWithLifecycle()
+    val feed = activeFeed.pages.collectAsLazyPagingItems()
+    val gridState = rememberLazyStaggeredGridState()
     val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
-    val category by viewModel.category.collectAsStateWithLifecycle()
+    val category = activeFeed.category
     val wotd by viewModel.wallpaperOfDay.collectAsStateWithLifecycle()
     var search by rememberSaveable { mutableStateOf("") }
+    val guide = LocalGuide.current
 
     val resultsTitle = stringResource(R.string.browse_results_for, search.trim())
-    val freshTitle = stringResource(R.string.home_fresh_drops)
+    val feedTitle = stringResource(if (category == HomeCategory.ALL) R.string.home_fresh_drops else category.label)
+    val focusManager = LocalFocusManager.current
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     PagedWallpaperGrid(
         wallpapers = feed,
+        state = gridState,
         favoriteIds = favorites,
         onOpen = onOpenWallpaper,
         onToggleFavorite = viewModel::toggleFavorite,
+        guideFirstTile = category != HomeCategory.ALL || wotd !is UiState.Success,
+        emptyBody = stringResource(R.string.empty_feed_body),
+        emptyAction = if (category == HomeCategory.ALL) null else {
+            {
+                viewModel.selectCategory(HomeCategory.ALL)
+                gridState.requestScrollToItem(0)
+            }
+        },
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = Dimens.screenPadding,
@@ -205,8 +240,9 @@ fun HomeScreen(
         ),
     ) {
         item(span = StaggeredGridItemSpan.FullLine) {
-            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceLg)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)) {
                 ScreenHeader(caption = stringResource(greetingRes()), title = stringResource(R.string.home_title))
+                TextButton(onClick = { guide.go(GuideStep.SELECT); gridState.requestScrollToItem(0) }) { Text(stringResource(R.string.guide_title)) }
                 PixabayAttribution()
                 SearchField(
                     value = search,
@@ -214,34 +250,28 @@ fun HomeScreen(
                     placeholder = stringResource(R.string.home_search_hint),
                     onSearch = {
                         if (search.isNotBlank()) {
+                            focusManager.clearFocus()
                             viewModel.onSearch(search.trim())
                             onBrowse(BrowseRoute(title = resultsTitle, query = search.trim()))
                         }
                     },
                 )
-//                ChipRow(
-//                    items = HomeCategory.entries,
-//                    selected = category,
-//                    label = { stringResource(it.label) },
-//                    onSelect = viewModel::selectCategory,
-//                    contentPadding = PaddingValues(0.dp),
-//                )
-                WallpaperOfDayCard(state = wotd, onOpen = onOpenWallpaper, onRetry = viewModel::loadWallpaperOfDay)
-                SectionHeader(
-                    title = freshTitle,
-                    actionText = stringResource(R.string.action_see_all),
-                    onAction = {
-                        onBrowse(
-                            BrowseRoute(
-                                title = freshTitle,
-                                query = category.query,
-                                sorting = Sorting.DATE_ADDED.name,
-                                category = category.category?.name,
-                                live = category.live,
-                            ),
-                        )
+                ChipRow(
+                    items = HomeCategory.entries,
+                    selected = category,
+                    label = { stringResource(it.label) },
+                    onSelect = { selected ->
+                        if (selected != category) {
+                            viewModel.selectCategory(selected)
+                            gridState.requestScrollToItem(0)
+                        }
                     },
+                    contentPadding = PaddingValues(0.dp),
                 )
+                if (category == HomeCategory.ALL) {
+                    WallpaperOfDayCard(state = wotd, onOpen = onOpenWallpaper, onRetry = viewModel::loadWallpaperOfDay)
+                }
+                SectionHeader(title = feedTitle)
             }
         }
     }
@@ -274,7 +304,8 @@ private fun WallpaperOfDayCard(
             Box(
                 modifier
                     .clip(shape)
-                    .clickable { onOpen(wallpaper) },
+                    .clickable { onOpen(wallpaper) }
+                    .guideTarget(GuideStep.SELECT),
             ) {
                 WallpaperImage(
                     url = wallpaper.thumbUrl,
@@ -298,7 +329,7 @@ private fun WallpaperOfDayCard(
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-                        Text(wallpaper.resolution, style = MaterialTheme.typography.headlineSmall, color = LumoraTheme.colors.onImage)
+                        Text(wallpaper.displayTitle(), style = MaterialTheme.typography.headlineSmall, color = LumoraTheme.colors.onImage)
                         Text(wallpaper.metaLine(), style = MaterialTheme.typography.bodySmall, color = LumoraTheme.colors.onImageMuted)
                     }
                     Surface(

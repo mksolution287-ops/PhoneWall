@@ -30,6 +30,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.foundation.layout.height
+import com.lumora.wallpapers.data.model.WallpaperSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -145,6 +150,9 @@ fun PagedWallpaperGrid(
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues = PaddingValues(Dimens.screenPadding),
     showNativeAds: Boolean = true,
+    guideFirstTile: Boolean = true,
+    emptyBody: String = stringResource(R.string.empty_results_body),
+    emptyAction: (() -> Unit)? = null,
     header: (LazyStaggeredGridScope.() -> Unit)? = null,
 ) {
     // --- native ad plan from Remote Config ---
@@ -159,6 +167,10 @@ fun PagedWallpaperGrid(
     } else emptyList()
     val every = (adConfig?.nativeEveryNItems ?: 0L).toInt().coerceAtLeast(2)
     val adsActive = adTypes.isNotEmpty()
+    val unavailable = remember(wallpapers) { mutableStateMapOf<String, Boolean>() }
+    val visibleKeys by remember(state) {
+        derivedStateOf { state.layoutInfo.visibleItemsInfo.map { it.key }.toSet() }
+    }
 
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Fixed(2),
@@ -173,8 +185,18 @@ fun PagedWallpaperGrid(
         val refresh = wallpapers.loadState.refresh
         if (wallpapers.itemCount == 0) {
             when (refresh) {
-                is LoadState.Loading -> items(count = 6) { index ->
-                    Skeleton(Modifier.fillMaxWidth().aspectRatio(skeletonRatio(index)))
+                is LoadState.Loading -> {
+                    item(span = StaggeredGridItemSpan.FullLine) {
+                        Text(
+                            stringResource(R.string.loading_wallpapers),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = Dimens.spaceSm),
+                        )
+                    }
+                    items(count = 6) { index ->
+                        Skeleton(Modifier.fillMaxWidth().aspectRatio(skeletonRatio(index)))
+                    }
                 }
                 is LoadState.Error -> item(span = StaggeredGridItemSpan.FullLine) {
                     ErrorState(refresh.error.asAppError(), onRetry = wallpapers::retry)
@@ -184,7 +206,9 @@ fun PagedWallpaperGrid(
                         MessageState(
                             icon = Icons.Outlined.ImageSearch,
                             title = stringResource(R.string.empty_results_title),
-                            body = stringResource(R.string.empty_results_body),
+                            body = emptyBody,
+                            actionText = if (emptyAction != null) stringResource(R.string.action_show_all_wallpapers) else null,
+                            onAction = emptyAction,
                         )
                     }
                 }
@@ -198,6 +222,13 @@ fun PagedWallpaperGrid(
 
         items(
             count = total,
+            key = { pos ->
+                if (isAd(pos)) "native-ad-$pos"
+                else {
+                    val wallpaperIndex = if (adsActive) pos - pos / (every + 1) else pos
+                    wallpapers.peek(wallpaperIndex)?.let { "wallpaper-${it.id}" } ?: "wallpaper-loading-$wallpaperIndex"
+                }
+            },
             span = { pos -> if (isAd(pos)) StaggeredGridItemSpan.FullLine else StaggeredGridItemSpan.SingleLane },
             contentType = { pos -> if (isAd(pos)) "native_ad" else "wallpaper" },
         ) { pos ->
@@ -210,13 +241,15 @@ fun PagedWallpaperGrid(
             } else {
                 val wallpaperIndex = if (adsActive) pos - pos / (every + 1) else pos
                 val wallpaper = wallpapers[wallpaperIndex]
-                if (wallpaper != null) {
+                if (wallpaper != null && unavailable[wallpaper.id] != true) {
                     WallpaperCard(
                         wallpaper = wallpaper,
                         isFavorite = wallpaper.id in favoriteIds,
                         onClick = { onOpen(wallpaper) },
                         onToggleFavorite = { onToggleFavorite(wallpaper) },
-                        modifier = Modifier.fillMaxWidth().aspectRatio(wallpaper.tileRatio()),
+                        modifier = Modifier.fillMaxWidth().aspectRatio(wallpaper.tileRatio()).then(if (guideFirstTile && wallpaperIndex == 0) Modifier.guideTarget(GuideStep.SELECT) else Modifier),
+                        previewVisible = "wallpaper-${wallpaper.id}" in visibleKeys,
+                        onUnavailable = if (wallpaper.source == WallpaperSource.PHONEWALL) { { unavailable[wallpaper.id] = true } } else null,
                     )
                 }
             }

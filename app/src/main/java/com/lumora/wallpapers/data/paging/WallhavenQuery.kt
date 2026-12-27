@@ -10,7 +10,7 @@ const val WALLHAVEN_SFW_ONLY = "100"
 
 /** Maps our source-neutral query onto Wallhaven's search parameters. */
 suspend fun WallhavenApi.fetch(query: SearchQuery, page: Int, seed: String? = null): SearchResponseDto = search(
-    query = query.query?.takeIf { it.isNotBlank() },
+    query = query.keyword,
     categories = query.categoriesParam,
     purity = WALLHAVEN_SFW_ONLY,
     sorting = query.sorting.apiValue,

@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -50,20 +51,21 @@ fun BannerAd(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val widthDp = maxWidth.value.toInt()
+        var loaded by remember(cfg.bannerId, widthDp) { mutableStateOf(false) }
         val adView = remember(cfg.bannerId, widthDp) {
             AdView(context).apply {
                 adUnitId = cfg.bannerId
                 setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
                 adListener = object : AdListener() {
-                    override fun onAdLoaded() = ads.analytics.adLoaded("banner")
-                    override fun onAdFailedToLoad(e: LoadAdError) = ads.analytics.adFailed("banner", e.code)
+                    override fun onAdLoaded() { loaded = true; ads.analytics.adLoaded("banner") }
+                    override fun onAdFailedToLoad(e: LoadAdError) { loaded = false; ads.analytics.adFailed("banner", e.code) }
                     override fun onAdClicked() = ads.analytics.adClicked("banner")
                 }
                 loadAd(AdRequest.Builder().build())
             }
         }
         DisposableEffect(adView) { onDispose { adView.destroy() } }
-        AndroidView(factory = { adView }, modifier = Modifier.fillMaxWidth())
+        AndroidView(factory = { adView }, modifier = Modifier.fillMaxWidth().height(if (loaded) adView.adSize?.height?.dp ?: 50.dp else 0.dp))
     }
 }
 

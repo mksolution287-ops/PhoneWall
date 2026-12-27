@@ -189,14 +189,22 @@
     <string name="msg_wallpaper_applying">Applying wallpaper…</string>
     <string name="msg_wallpaper_set">Wallpaper applied</string>
     <string name="msg_wallpaper_failed">Couldn\'t set the wallpaper. Try again.</string>
-    <string name="msg_download_started">Saving to Pictures/PhoneWall</string>
+    <string name="msg_download_started">Downloading wallpaper...</string>
+    <string name="msg_download_complete">Wallpaper saved</string>
     <string name="msg_download_failed">Download failed. Try again.</string>
     <string name="msg_storage_permission">Storage permission is needed to save wallpapers on this device.</string>
 
     <!-- Browse / search -->
     <string name="browse_results_for">Results for “%1$s”</string>
     <string name="empty_results_title">No wallpapers found</string>
-    <string name="empty_results_body">Try another keyword.</string>
+    <string name="empty_results_body">Go back and try a different search.</string>
+    <string name="loading_wallpapers">Finding wallpapers...</string>
+    <string name="empty_collection_body">Choose another collection or check your wallpaper filters in Settings.</string>
+    <string name="empty_feed_body">Try another category or check your wallpaper filters in Settings.</string>
+    <string name="action_show_all_wallpapers">Show all wallpapers</string>
+    <string name="wallpaper_media_unavailable">Wallpaper unavailable</string>
+    <string name="preview_playback_unavailable">The video preview could not load.</string>
+    <string name="detail_preview_and_set">Preview and set</string>
 
     <!-- Errors -->
     <string name="error_network">You\'re offline. Check your connection.</string>
@@ -213,10 +221,14 @@
     <string name="cd_set_wallpaper">Set as wallpaper</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_wallpaper">Wallpaper %1$s</string>
+    <string name="cd_live_wallpaper">Live wallpaper %1$s</string>
     <string name="cd_logo">PhoneWall logo</string>
 
     <string name="preview_set_on">Set on %1$s</string>
     <string name="preview_set_both">Set on both screens</string>
+    <string name="preview_screen_hint">Swipe or tap Home and Lock to switch screens.</string>
+    <string name="wallpaper_generic_title">Wallpaper</string>
+    <string name="wallpaper_live_generic_title">Live wallpaper</string>
     <string name="preview_hint">Swipe to switch screens · Tap to hide controls</string>
     <string name="preview_swipe_unlock">Swipe up to unlock</string>
     <string name="cd_close_preview">Close preview</string>
@@ -247,4 +259,18 @@
 
     <string name="language_native_pt">Portuguese></string>
     <string name="language_native_tr">Turkish></string>
+    <string name="guide_language">Choose your language, then tap the check mark.</string>
+    <string name="guide_title">How to set a wallpaper</string>
+    <string name="guide_find">Find a wallpaper</string>
+    <string name="guide_find_body">Explore a category or search for something you like. Tap a wallpaper to open it.</string>
+    <string name="guide_preview">Preview your screen</string>
+    <string name="guide_preview_body">Tap Preview and set. Switch between Home and Lock to see how it looks.</string>
+    <string name="guide_apply">Make it yours</string>
+    <string name="guide_apply_body">Choose Home, Lock, or both screens. For live wallpapers, follow the Android wallpaper picker.</string>
+    <string name="guide_done">Done</string>
+    <string name="guide_skip">Skip</string>
+    <string name="coach_language">Tap English or choose your language.</string>
+    <string name="coach_select">Tap a wallpaper you like.</string>
+    <string name="coach_preview">Tap Preview and set.</string>
+    <string name="coach_apply">Choose where to set your wallpaper.</string>
 </resources>
