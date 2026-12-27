@@ -54,7 +54,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.toRoute
 import com.lumora.wallpapers.R
 import com.lumora.wallpapers.ads.AdsManager
-import com.lumora.wallpapers.ads.BannerAd
 import com.lumora.wallpapers.ads.LocalAds
 import androidx.compose.runtime.rememberUpdatedState
 import com.lumora.wallpapers.data.model.Sorting
@@ -299,7 +298,7 @@ fun DetailScreen(
 //                })
 //            }
 
-            BannerAd(modifier = Modifier.fillMaxWidth())
+            // com.lumora.wallpapers.ads.BannerAd(modifier = Modifier.fillMaxWidth())
 
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                 SecondaryButton(
