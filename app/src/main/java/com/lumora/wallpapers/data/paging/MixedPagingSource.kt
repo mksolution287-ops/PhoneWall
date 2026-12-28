@@ -74,8 +74,16 @@ class MixedPagingSource(
 
         val results = mutableListOf<SourcePage>()
         val merged = mutableListOf<Wallpaper>()
-        while (pending.isNotEmpty() && (merged.isEmpty() || query.sorting == Sorting.TOPLIST)) {
-            val first = completed.receive()
+        val rankingDeadline = android.os.SystemClock.elapsedRealtime() + 1_500L
+        while (pending.isNotEmpty()) {
+            val first = if (merged.isEmpty()) {
+                completed.receive()
+            } else if (query.sorting == Sorting.TOPLIST) {
+                val remaining = rankingDeadline - android.os.SystemClock.elapsedRealtime()
+                withTimeoutOrNull(remaining) { completed.receive() } ?: break
+            } else {
+                break
+            }
             val batch = mutableListOf(first)
             while (true) {
                 batch.add(completed.tryReceive().getOrNull() ?: break)

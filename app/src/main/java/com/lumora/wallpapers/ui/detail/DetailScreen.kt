@@ -1,5 +1,19 @@
 package com.lumora.wallpapers.ui.detail
 
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
+import com.lumora.wallpapers.ui.common.labelRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Wallpaper
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -144,7 +158,7 @@ class DetailViewModel(
                 success = liveApplier.apply(fresh.downloadUrl).isSuccess
                 doneMessage = R.string.msg_live_opened
             } else {
-                success = applier.apply(current.imageUrl, target).isSuccess
+                success = applier.apply(current.downloadUrl.ifBlank { current.imageUrl }, target).isSuccess
                 doneMessage = R.string.msg_wallpaper_set
             }
             _applying.value = false
@@ -186,6 +200,7 @@ class DetailViewModel(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
     onBack: () -> Unit,
@@ -200,6 +215,16 @@ fun DetailScreen(
     val applying by viewModel.applying.collectAsStateWithLifecycle()
     val guide = LocalGuide.current
     var showPreview by rememberSaveable { mutableStateOf(false) }
+    var showTargets by rememberSaveable { mutableStateOf(false) }
+    var selectedTarget by rememberSaveable { mutableStateOf(WallpaperTarget.HOME) }
+    var failedTarget by rememberSaveable { mutableStateOf<WallpaperTarget?>(null) }
+    var requestedTarget by rememberSaveable { mutableStateOf<WallpaperTarget?>(null) }
+    val applyTo: (WallpaperTarget) -> Unit = { target ->
+        guide.go(null)
+        failedTarget = null
+        requestedTarget = target
+        viewModel.apply(target)
+    }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val downloadTitle = wallpaper.displayTitle()
@@ -210,9 +235,16 @@ fun DetailScreen(
             when (res) {
                 R.string.msg_wallpaper_set -> {
                     showPreview = false
+                    showTargets = false
+                    requestedTarget = null
                     ads?.showInterstitialThen("wallpaper_applied", force = true) {}
                 }
-                R.string.msg_live_opened -> showPreview = false
+                R.string.msg_live_opened -> {
+                    showPreview = false
+                    showTargets = false
+                    requestedTarget = null
+                }
+                R.string.msg_wallpaper_failed -> failedTarget = requestedTarget
             }
             snackbar.showSnackbar(context.getString(res))
         }
@@ -309,8 +341,11 @@ fun DetailScreen(
                     compact = true,
                 )
                 PrimaryButton(
-                    text = stringResource(R.string.detail_preview_and_set),
-                    onClick = { showPreview = true; if (guide.step == GuideStep.PREVIEW) guide.go(GuideStep.APPLY) },
+                    text = stringResource(if (wallpaper.isLive) R.string.preview_set_live else R.string.detail_set_wallpaper),
+                    onClick = {
+                        if (guide.step == GuideStep.PREVIEW) guide.go(null)
+                        showTargets = true
+                    },
                     enabled = !applying,
                     trailingIcon = null,
                     modifier = Modifier.weight(1.65f).guideTarget(GuideStep.PREVIEW),
@@ -319,11 +354,101 @@ fun DetailScreen(
             }
         }
 
+        if (showTargets && !showPreview) {
+            val scheme = MaterialTheme.colorScheme
+            val target = if (wallpaper.isLive) WallpaperTarget.BOTH else selectedTarget
+            ModalBottomSheet(
+                onDismissRequest = { if (!applying) showTargets = false },
+                containerColor = scheme.surfaceContainer,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                        .padding(horizontal = Dimens.screenPadding).padding(bottom = Dimens.spaceLg),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.spaceMd),
+                    ) {
+                        WallpaperImage(
+                            url = bundled?.posterUrl ?: wallpaper.thumbUrl,
+                            contentDescription = null,
+                            modifier = Modifier.size(56.dp, 72.dp).clip(MaterialTheme.shapes.medium),
+                        )
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+                            Text(
+                                stringResource(if (wallpaper.isLive) R.string.preview_set_live else R.string.detail_set_on),
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                            Text(
+                                wallpaper.displayTitle(), style = MaterialTheme.typography.bodyMedium,
+                                color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    if (wallpaper.isLive) {
+                        Text(stringResource(R.string.live_picker_hint), style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+                            WallpaperTarget.entries.forEach { option ->
+                                val selected = option == selectedTarget
+                                val icon = when (option) {
+                                    WallpaperTarget.HOME -> Icons.Outlined.Home
+                                    WallpaperTarget.LOCK -> Icons.Outlined.Lock
+                                    WallpaperTarget.BOTH -> Icons.Outlined.Wallpaper
+                                }
+                                Surface(
+                                    selected = selected,
+                                    enabled = !applying,
+                                    onClick = { selectedTarget = option },
+                                    modifier = Modifier.weight(1f),
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = if (selected) scheme.primaryContainer else scheme.surface,
+                                    contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+                                    border = BorderStroke(1.dp, if (selected) scheme.primary else scheme.outlineVariant),
+                                ) {
+                                    Column(
+                                        Modifier.padding(horizontal = 4.dp, vertical = Dimens.spaceMd),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs),
+                                    ) {
+                                        Icon(icon, contentDescription = null)
+                                        Text(
+                                            stringResource(option.labelRes()), style = MaterialTheme.typography.labelMedium,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (failedTarget == target && !applying) {
+                        Text(stringResource(R.string.msg_wallpaper_failed), color = scheme.error)
+                    }
+                    PrimaryButton(
+                        text = when {
+                            applying -> stringResource(R.string.msg_wallpaper_applying)
+                            failedTarget == target -> stringResource(R.string.action_retry)
+                            wallpaper.isLive -> stringResource(R.string.preview_set_live)
+                            target == WallpaperTarget.BOTH -> stringResource(R.string.preview_set_both)
+                            else -> stringResource(R.string.preview_set_on, stringResource(target.labelRes()))
+                        },
+                        onClick = { applyTo(target) },
+                        enabled = !applying,
+                        trailingIcon = null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedButton(onClick = { showPreview = true }, enabled = !applying, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.detail_optional_preview))
+                    }
+                }
+            }
+        }
         if (showPreview) {
             WallpaperPreview(
                 wallpaper = wallpaper,
                 applying = applying,
-                onApply = { target -> guide.go(null); viewModel.apply(target) },
+                onApply = { target -> selectedTarget = target; applyTo(target) },
                 onClose = { showPreview = false },
             )
         }

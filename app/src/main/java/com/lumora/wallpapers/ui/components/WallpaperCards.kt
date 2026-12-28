@@ -234,11 +234,11 @@ fun WallpaperCard(
         var posterFailed by remember(wallpaper.id) { mutableStateOf(false) }
         var clipFailed by remember(wallpaper.id) { mutableStateOf(false) }
         WallpaperImage(
-            url = bundled?.posterUrl ?: wallpaper.thumbUrl,
+            url = bundled?.posterUrl ?: wallpaper.smallThumbUrl.ifBlank { wallpaper.thumbUrl },
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            fallbackUrl = if (bundled != null) wallpaper.thumbUrl else wallpaper.imageUrl,
-            backupUrl = wallpaper.downloadUrl.takeUnless { wallpaper.isLive },
+            fallbackUrl = wallpaper.thumbUrl,
+            backupUrl = wallpaper.imageUrl.takeUnless { wallpaper.isLive },
             allowRetry = onUnavailable == null,
             onUnavailable = if (bundled == null) {{
                 posterFailed = true

@@ -309,7 +309,7 @@ private fun WallpaperOfDayCard(
             ) {
                 WallpaperImage(
                     url = wallpaper.thumbUrl,
-                    fullUrl = wallpaper.imageUrl,
+                    fallbackUrl = wallpaper.imageUrl,
                     contentDescription = stringResource(R.string.home_wotd),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,

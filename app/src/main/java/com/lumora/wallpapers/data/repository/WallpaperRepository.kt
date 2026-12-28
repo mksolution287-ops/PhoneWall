@@ -32,6 +32,7 @@ import com.lumora.wallpapers.data.remote.toDomain
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -76,7 +77,12 @@ class WallpaperRepository(
             if (System.currentTimeMillis() - time < CACHE_MS) return Result.success(items)
         }
         val results = coroutineScope {
-            availableSources(query).map { source -> async { safeCall { fetchFirst(source, query) } } }.map { it.await() }
+            availableSources(query).map { source ->
+                async {
+                    withTimeoutOrNull(5_000L) { safeCall { fetchFirst(source, query) } }
+                        ?: Result.failure(AppException(AppError.NETWORK))
+                }
+            }.map { it.await() }
         }
         val items = results.mapNotNull { it.getOrNull() }.flatten()
         if (items.isEmpty()) {

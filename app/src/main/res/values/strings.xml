@@ -264,13 +264,15 @@
     <string name="guide_find">Find a wallpaper</string>
     <string name="guide_find_body">Explore a category or search for something you like. Tap a wallpaper to open it.</string>
     <string name="guide_preview">Preview your screen</string>
-    <string name="guide_preview_body">Tap Preview and set. Switch between Home and Lock to see how it looks.</string>
+    <string name="guide_preview_body">Tap Set wallpaper and choose a screen. Switch between Home and Lock to see how it looks.</string>
     <string name="guide_apply">Make it yours</string>
     <string name="guide_apply_body">Choose Home, Lock, or both screens. For live wallpapers, follow the Android wallpaper picker.</string>
     <string name="guide_done">Done</string>
     <string name="guide_skip">Skip</string>
     <string name="coach_language">Tap English or choose your language.</string>
     <string name="coach_select">Tap a wallpaper you like.</string>
-    <string name="coach_preview">Tap Preview and set.</string>
+    <string name="coach_preview">Tap Set wallpaper and choose a screen.</string>
     <string name="coach_apply">Choose where to set your wallpaper.</string>
+    <string name="detail_optional_preview">Preview</string>
+    <string name="live_picker_hint">You can confirm where it goes on the next screen.</string>
 </resources>

@@ -251,7 +251,7 @@ private fun TopTrendingCard(wallpaper: Wallpaper, onOpen: () -> Unit) {
     ) {
         WallpaperImage(
             url = wallpaper.thumbUrl,
-            fullUrl = wallpaper.imageUrl,
+            fallbackUrl = wallpaper.imageUrl,
             contentDescription = stringResource(R.string.cd_wallpaper, wallpaper.resolution),
             modifier = Modifier.fillMaxSize(),
         )

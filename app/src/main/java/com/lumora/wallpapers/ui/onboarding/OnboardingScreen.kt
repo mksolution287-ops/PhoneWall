@@ -1,5 +1,8 @@
 package com.lumora.wallpapers.ui.onboarding
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
 import android.annotation.SuppressLint
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
@@ -52,53 +55,29 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lumora.wallpapers.R
 import com.lumora.wallpapers.ads.NativeAdSize
 import com.lumora.wallpapers.ads.NativeAdSlot
-import com.lumora.wallpapers.data.model.SearchQuery
-import com.lumora.wallpapers.data.model.Sorting
-import com.lumora.wallpapers.data.model.TopRange
-import com.lumora.wallpapers.data.model.Wallpaper
-import com.lumora.wallpapers.data.prefs.ContentFilters
 import com.lumora.wallpapers.data.prefs.UserPreferencesRepository
-import com.lumora.wallpapers.data.prefs.withFilters
-import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.components.AccentIconButton
 import com.lumora.wallpapers.ui.components.Badge
 import com.lumora.wallpapers.ui.components.PrimaryButton
-import com.lumora.wallpapers.ui.components.WallpaperImage
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
 class OnboardingViewModel(
-    private val repository: WallpaperRepository,
     private val preferences: UserPreferencesRepository,
 ) : ViewModel() {
-
-    private val _previews = MutableStateFlow<List<Wallpaper>>(emptyList())
-    val previews: StateFlow<List<Wallpaper>> = _previews.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            val query = SearchQuery(sorting = Sorting.TOPLIST, topRange = TopRange.MONTH).withFilters(ContentFilters())
-            repository.firstPage(query).onSuccess { _previews.value = it }
-        }
-    }
 
     suspend fun complete() = preferences.setOnboardingDone()
 
     companion object {
-        val Factory = lumoraViewModelFactory { c, _ -> OnboardingViewModel(c.repository, c.preferences) }
+        val Factory = lumoraViewModelFactory { c, _ -> OnboardingViewModel(c.preferences) }
     }
 }
 
@@ -120,7 +99,6 @@ fun OnboardingScreen(
     onBackToLanguage: () -> Unit,
     viewModel: OnboardingViewModel = viewModel(factory = OnboardingViewModel.Factory),
 ) {
-    val previews by viewModel.previews.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val finish: () -> Unit = { scope.launch { viewModel.complete(); onFinished() } }
@@ -153,9 +131,9 @@ fun OnboardingScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     when (index) {
-                        0 -> FanIllustration(previews.take(3))
-                        1 -> OrbitIllustration(previews.drop(3).take(5))
-                        else -> ApplyIllustration(previews.getOrNull(8) ?: previews.firstOrNull())
+                        0 -> FanIllustration(listOf(R.drawable.onboarding_anime, R.drawable.onboarding_city, R.drawable.onboarding_space))
+                        1 -> OrbitIllustration(listOf(R.drawable.onboarding_nature, R.drawable.onboarding_neon, R.drawable.onboarding_amoled, R.drawable.onboarding_space, R.drawable.onboarding_minimal))
+                        else -> ApplyIllustration(R.drawable.onboarding_mountains)
                     }
                 }
                 Column(
@@ -246,25 +224,25 @@ private fun Glow(color: Color, size: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PreviewCard(wallpaper: Wallpaper?, width: Dp, height: Dp, modifier: Modifier = Modifier) {
+private fun PreviewCard(wallpaper: Int, width: Dp, height: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(width, height)
             .clip(MaterialTheme.shapes.extraLarge)
             .border(1.dp, LumoraTheme.colors.onImage.copy(alpha = 0.16f), MaterialTheme.shapes.extraLarge),
     ) {
-        WallpaperImage(url = wallpaper?.thumbUrl.orEmpty(), contentDescription = null, modifier = Modifier.fillMaxSize())
+        Image(painterResource(wallpaper), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
 
 @Composable
-private fun FanIllustration(items: List<Wallpaper>) {
+private fun FanIllustration(items: List<Int>) {
     Box(contentAlignment = Alignment.Center) {
         Glow(MaterialTheme.colorScheme.primary, 300.dp)
-        PreviewCard(items.getOrNull(1), 150.dp, 300.dp, Modifier.offset(x = (-86).dp, y = 20.dp).rotate(-14f))
-        PreviewCard(items.getOrNull(2), 150.dp, 300.dp, Modifier.offset(x = 86.dp, y = 20.dp).rotate(14f))
+        PreviewCard(items[1], 150.dp, 300.dp, Modifier.offset(x = (-86).dp, y = 20.dp).rotate(-14f))
+        PreviewCard(items[2], 150.dp, 300.dp, Modifier.offset(x = 86.dp, y = 20.dp).rotate(14f))
         Box {
-            PreviewCard(items.getOrNull(0), 176.dp, 360.dp)
+            PreviewCard(items[0], 176.dp, 360.dp)
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -284,7 +262,7 @@ private fun FanIllustration(items: List<Wallpaper>) {
 
 @SuppressLint("UnusedBoxWithConstraintsScope")
 @Composable
-private fun OrbitIllustration(items: List<Wallpaper>) {
+private fun OrbitIllustration(items: List<Int>) {
     val outline = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f)
     val labels = listOf(
         R.string.category_nature, R.string.category_abstract, R.string.category_amoled,
@@ -298,7 +276,7 @@ private fun OrbitIllustration(items: List<Wallpaper>) {
         }
         // Centre tile
         Box(contentAlignment = Alignment.BottomStart) {
-            PreviewCard(items.getOrNull(0), 120.dp, 120.dp)
+            PreviewCard(items[0], 120.dp, 120.dp)
             Text(
                 stringResource(labels[0]),
                 style = MaterialTheme.typography.titleSmall,
@@ -324,7 +302,7 @@ private fun OrbitIllustration(items: List<Wallpaper>) {
                         .clip(CircleShape)
                         .border(2.dp, MaterialTheme.colorScheme.background, CircleShape),
                 ) {
-                    WallpaperImage(url = items.getOrNull(i + 1)?.thumbUrl.orEmpty(), contentDescription = null, modifier = Modifier.fillMaxSize())
+                    Image(painterResource(items[i + 1]), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 }
                 Text(stringResource(labels[i + 1]), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -333,7 +311,7 @@ private fun OrbitIllustration(items: List<Wallpaper>) {
 }
 
 @Composable
-private fun ApplyIllustration(wallpaper: Wallpaper?) {
+private fun ApplyIllustration(wallpaper: Int) {
     val colors = MaterialTheme.colorScheme
     val time = remember { DateFormat.getTimeInstance(DateFormat.SHORT).format(Date()) }
     val date = remember { DateFormat.getDateInstance(DateFormat.LONG).format(Date()) }
@@ -347,7 +325,7 @@ private fun ApplyIllustration(wallpaper: Wallpaper?) {
                 .padding(6.dp)
                 .clip(MaterialTheme.shapes.extraLarge),
         ) {
-            WallpaperImage(url = wallpaper?.thumbUrl.orEmpty(), contentDescription = null, modifier = Modifier.fillMaxSize())
+            Image(painterResource(wallpaper), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Column(
                 Modifier
                     .align(Alignment.TopCenter)
