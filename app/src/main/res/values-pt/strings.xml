@@ -1,2 +1,282 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="app_name" translatable="false">PhoneWall</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">Papéis de parede que parecem vivos</string>
+    <string name="splash_loading">Carregando</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">Continuar</string>
+    <string name="action_next">Próximo</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_skip">Pular</string>
+    <string name="action_get_started">Começar</string>
+    <string name="action_see_all">Ver tudo</string>
+    <string name="action_retry">Tentar novamente</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_done">Concluído</string>
+    <string name="action_browse">Explorar papéis de parede</string>
+
+    <!-- Language -->
+    <string name="language_step">Passo 1 de 4</string>
+    <string name="language_title">Escolha seu idioma</string>
+    <string name="language_subtitle">Você pode alterar isso a qualquer momento nas Configurações.</string>
+    <string name="language_search_hint">Pesquisar idioma</string>
+    <string name="language_name_en">Inglês</string>
+    <string name="language_name_hi">Hindi</string>
+    <string name="language_name_es">Espanhol</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_hi" translatable="false">हिन्दी</string>
+    <string name="language_native_es" translatable="false">Español</string>
+    <string name="language_native_de">Alemão</string>
+    <string name="language_native_ar">Árabe</string>
+    <string name="language_native_ja">Japonês</string>
+    <string name="language_native_zh">Mandarim</string>
+    <string name="language_native_ko">Coreano</string>
+
+    <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
+    <string name="onboarding_title_1">Papéis de parede 4K impressionantes, %1$s</string>
+    <string name="onboarding_highlight_1">selecionados diariamente</string>
+    <string name="onboarding_body_1">Cada papel de parede é curado para detalhes nítidos em qualquer tela — do preto profundo AMOLED aos gradientes vibrantes.</string>
+    <string name="onboarding_title_2">Uma coleção para cada %1$s</string>
+    <string name="onboarding_highlight_2">humor</string>
+    <string name="onboarding_body_2">Explore conjuntos temáticos — natureza calma, espaço profundo, abstratos ousados — e salve os que você gostar.</string>
+    <string name="onboarding_title_3">Aplique em %1$s</string>
+    <string name="onboarding_highlight_3">um toque</string>
+    <string name="onboarding_body_3">Visualize na tela inicial e de bloqueio, depois defina instantaneamente — ou deixe o PhoneWall renovar diariamente para você.</string>
+    <string name="onboarding_page_indicator">Página %1$d de %2$d</string>
+    <string name="onboarding_badge_4k">4K</string>
+    <string name="onboarding_badge_hdr">HDR</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Início</string>
+    <string name="nav_collections">Coleções</string>
+    <string name="nav_trending">Em alta</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_settings">Configurações</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Bom dia</string>
+    <string name="home_greeting_afternoon">Boa tarde</string>
+    <string name="home_greeting_evening">Boa noite</string>
+    <string name="home_title">Descobrir</string>
+    <string name="home_search_hint">Pesquisar papéis de parede, cores, humores</string>
+    <string name="home_wotd">Papel de parede do dia</string>
+    <string name="home_fresh_drops">Novidades</string>
+
+    <!-- Category chips -->
+    <string name="category_all">Todos</string>
+    <string name="category_abstract">Abstrato</string>
+    <string name="category_amoled">AMOLED</string>
+    <string name="category_nature">Natureza</string>
+    <string name="category_space">Espaço</string>
+    <string name="category_minimal">Minimalista</string>
+    <string name="category_city">Cidade</string>
+    <string name="category_cars">Carros</string>
+    <string name="category_anime">Anime</string>
+
+    <!-- Wallhaven content categories -->
+    <string name="content_general">Geral</string>
+    <string name="content_anime">Anime</string>
+    <string name="content_people">Pessoas</string>
+
+    <!-- Wallpaper meta -->
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="wallpaper_untitled">Papel de parede %1$s</string>
+
+    <!-- Collections -->
+    <string name="collections_subtitle">Conjuntos selecionados</string>
+    <string name="collections_title">Coleções</string>
+    <string name="collections_featured">Destaques</string>
+    <string name="collection_amoled_title">Meia-noite AMOLED</string>
+    <string name="collection_amoled_desc">Papéis de parede pretos verdadeiros que economizam bateria</string>
+    <string name="collection_nature_title">Na natureza</string>
+    <string name="collection_nature_desc">Florestas, picos e águas abertas</string>
+    <string name="collection_space_title">Espaço profundo</string>
+    <string name="collection_space_desc">Nebulosas, planetas e campos de estrelas</string>
+    <string name="collection_neon_title">Neon líquido</string>
+    <string name="collection_neon_desc">Abstratos ousados e brilhantes</string>
+    <string name="collection_minimal_title">Calma do deserto</string>
+    <string name="collection_minimal_desc">Cenas tranquilas e minimalistas</string>
+    <string name="collection_city_title">Luzes da cidade</string>
+    <string name="collection_city_desc">Horizontes após o anoitecer</string>
+    <string name="collection_mountains_title">Picos altos</string>
+    <string name="collection_mountains_desc">Montanhas acima das nuvens</string>
+    <string name="collection_animals_title">Animais</string>
+    <string name="collection_animals_desc">Animais adoráveis</string>
+    <string name="collection_anime_title">Anime</string>
+    <string name="collection_anime_desc">Dentro do mundo do anime</string>
+    <string name="collection_cars_title">Carros</string>
+    <string name="collection_cars_desc">Coleções modernas e clássicas</string>
+    <string name="collection_movies_title">Filmes</string>
+    <string name="collection_movies_desc">Coleção impressionante de filmes</string>
+    <string name="collection_superhero_title">Super-heróis</string>
+    <string name="collection_superhero_desc">Salvador, esperança e herói</string>
+
+    <!-- Trending -->
+    <string name="trending_subtitle">O que todo mundo está usando</string>
+    <string name="trending_title">Em alta</string>
+    <string name="trending_today">Hoje</string>
+    <string name="trending_week">Esta semana</string>
+    <string name="trending_month">Este mês</string>
+    <string name="trending_year">Este ano</string>
+    <string name="trending_hot">Popular</string>
+    <string name="trending_set_now">Definir agora</string>
+    <string name="trending_rank">%1$02d</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favoritos</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%1$d papel de parede salvo</item>
+        <item quantity="other">%1$d papéis de parede salvos</item>
+    </plurals>
+    <string name="favorites_shuffle_title">Embaralhar favoritos automaticamente</string>
+    <string name="favorites_shuffle_body">Muda automaticamente entre seus favoritos</string>
+    <string name="favorites_empty_title">Ainda não há favoritos</string>
+    <string name="favorites_empty_body">Toque no coração de qualquer papel de parede para salvá-lo aqui.</string>
+
+    <!-- Settings -->
+    <string name="settings_subtitle">Deixe do seu jeito</string>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_pro_title">PhoneWall Pro</string>
+    <string name="settings_pro_body">Sem anúncios, downloads ilimitados e acesso antecipado a novos lançamentos.</string>
+    <string name="settings_pro_cta">Atualizar</string>
+    <string name="settings_pro_soon">O PhoneWall Pro chega em breve.</string>
+    <string name="settings_section_preferences">Preferências</string>
+    <string name="settings_section_content">Conteúdo</string>
+    <string name="settings_section_automation">Automação</string>
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Padrão do sistema</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="settings_categories">Categorias</string>
+    <string name="settings_categories_hint">Escolha pelo menos uma</string>
+    <string name="settings_min_resolution">Resolução mínima</string>
+    <string name="resolution_any">Qualquer</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
+    <string name="resolution_qhd">QHD (2560×1440)</string>
+    <string name="resolution_uhd">4K (3840×2160)</string>
+    <string name="settings_portrait_only">Apenas vertical</string>
+    <string name="settings_portrait_only_body">Mostrar papéis de parede verticais que se adaptam à sua tela</string>
+    <string name="settings_auto_change">Troca automática de papel de parede</string>
+    <string name="settings_auto_change_body">Um novo papel de parede a cada 24 horas</string>
+    <string name="settings_auto_change_target">Aplicar em</string>
+    <string name="settings_rate">Avaliar o PhoneWall</string>
+    <string name="settings_privacy">Política de privacidade</string>
+    <string name="settings_source">Papéis de parede do Wallhaven</string>
+    <string name="settings_version">Versão %1$s</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/phonewall/home</string>
+    <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
+
+    <!-- Wallpaper targets -->
+    <string name="target_home">Tela inicial</string>
+    <string name="target_lock">Tela de bloqueio</string>
+    <string name="target_both">Ambas</string>
+
+    <!-- Detail -->
+    <string name="detail_set_wallpaper">Definir papel de parede</string>
+    <string name="detail_set_on">Definir papel de parede em</string>
+    <string name="detail_download">Baixar</string>
+    <string name="detail_resolution">Resolução</string>
+    <string name="detail_size">Tamanho</string>
+    <string name="detail_views">Visualizações</string>
+    <string name="detail_saves">Salvos</string>
+    <string name="detail_uploader">por %1$s</string>
+    <string name="detail_tags">Tags</string>
+    <string name="detail_palette">Paleta</string>
+    <string name="msg_wallpaper_applying">Aplicando papel de parede…</string>
+    <string name="msg_wallpaper_set">Papel de parede aplicado</string>
+    <string name="msg_wallpaper_failed">Não foi possível definir o papel de parede. Tente novamente.</string>
+    <string name="msg_download_started">Baixando papel de parede...</string>
+    <string name="msg_download_complete">Papel de parede salvo</string>
+    <string name="msg_download_failed">Falha no download. Tente novamente.</string>
+    <string name="msg_storage_permission">É necessária permissão de armazenamento para salvar papéis de parede neste dispositivo.</string>
+
+    <!-- Browse / search -->
+    <string name="browse_results_for">Resultados para “%1$s”</string>
+    <string name="empty_results_title">Nenhum papel de parede encontrado</string>
+    <string name="empty_results_body">Volte e tente uma pesquisa diferente.</string>
+    <string name="loading_wallpapers">Procurando papéis de parede...</string>
+    <string name="empty_collection_body">Escolha outra coleção ou verifique os filtros de papel de parede nas Configurações.</string>
+    <string name="empty_feed_body">Tente outra categoria ou verifique os filtros de papel de parede nas Configurações.</string>
+    <string name="action_show_all_wallpapers">Mostrar todos os papéis de parede</string>
+    <string name="wallpaper_media_unavailable">Papel de parede indisponível</string>
+    <string name="preview_playback_unavailable">Não foi possível carregar a prévia do vídeo.</string>
+    <string name="detail_preview_and_set">Visualizar e definir</string>
+
+    <!-- Errors -->
+    <string name="error_network">Você está offline. Verifique sua conexão.</string>
+    <string name="error_rate_limited">Muitas solicitações. Tente novamente em um minuto.</string>
+    <string name="error_unauthorized">Sua chave de API do Wallhaven é inválida.</string>
+    <string name="error_generic">Algo deu errado.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Voltar</string>
+    <string name="cd_search">Pesquisar</string>
+    <string name="cd_clear_search">Limpar pesquisa</string>
+    <string name="cd_favorite_add">Adicionar aos favoritos</string>
+    <string name="cd_favorite_remove">Remover dos favoritos</string>
+    <string name="cd_set_wallpaper">Definir como papel de parede</string>
+    <string name="cd_selected">Selecionado</string>
+    <string name="cd_wallpaper">Papel de parede %1$s</string>
+    <string name="cd_live_wallpaper">Papel de parede ao vivo %1$s</string>
+    <string name="cd_logo">Logo do PhoneWall</string>
+
+    <string name="preview_set_on">Definir em %1$s</string>
+    <string name="preview_set_both">Definir em ambas as telas</string>
+    <string name="preview_screen_hint">Deslize ou toque em Início e Bloqueio para alternar as telas.</string>
+    <string name="wallpaper_generic_title">Papel de parede</string>
+    <string name="wallpaper_live_generic_title">Papel de parede ao vivo</string>
+    <string name="preview_hint">Deslize para alternar as telas · Toque para ocultar os controles</string>
+    <string name="preview_swipe_unlock">Deslize para cima para desbloquear</string>
+    <string name="cd_close_preview">Fechar prévia</string>
+
+    <string name="pexels_url" translatable="false">https://www.pexels.com</string>
+    <string name="pexels_attribution">Fotos fornecidas pelo Pexels</string>
+    <string name="detail_photo_by_pexels">Foto de %1$s no Pexels</string>
+
+    <string name="category_live">Ao vivo</string>
+    <string name="category_animals">Animais</string>
+    <string name="category_travel">Viagem</string>
+    <string name="category_architecture">Arquitetura</string>
+    <string name="category_food">Comida</string>
+    <string name="category_sports">Esportes</string>
+    <string name="category_science">Ciência</string>
+    <string name="category_music">Música</string>
+    <string name="category_fashion">Moda</string>
+    <string name="preview_set_live">Definir papel de parede ao vivo</string>
+    <string name="msg_live_opened">Escolha onde aplicar</string>
+    <string name="live_wallpaper_description">Papel de parede ao vivo do PhoneWall</string>
+
+    <string name="pixabay_url" translatable="false">https://pixabay.com</string>
+    <string name="pixabay_attribution">Imagens e vídeos do Pixabay</string>
+    <string name="detail_photo_by_pixabay">Foto de %1$s no Pixabay</string>
+    <string name="detail_video_by_pixabay">Vídeo de %1$s no Pixabay</string>
+
+    <string name="collections_empty">Coleção vazia</string>
+
+    <string name="language_native_pt">Português</string>
+    <string name="language_native_tr">Turco</string>
+    <string name="guide_language">Escolha seu idioma e toque no visto.</string>
+    <string name="guide_title">Como definir um papel de parede</string>
+    <string name="guide_find">Encontre um papel de parede</string>
+    <string name="guide_find_body">Explore uma categoria ou pesquise algo que você goste. Toque em um papel de parede para abri-lo.</string>
+    <string name="guide_preview">Visualize sua tela</string>
+    <string name="guide_preview_body">Toque em Definir papel de parede e escolha uma tela. Alternar entre Início e Bloqueio para ver como fica.</string>
+    <string name="guide_apply">Torne-o seu</string>
+    <string name="guide_apply_body">Escolha Início, Bloqueio ou ambas as telas. Para papéis de parede ao vivo, siga o seletor de papéis de parede do Android.</string>
+    <string name="guide_done">Concluído</string>
+    <string name="guide_skip">Pular</string>
+    <string name="coach_language">Toque em Português ou escolha seu idioma.</string>
+    <string name="coach_select">Toque em um papel de parede que você goste.</string>
+    <string name="coach_preview">Toque em Definir papel de parede e escolha uma tela.</string>
+    <string name="coach_apply">Escolha onde definir o papel de parede.</string>
+    <string name="detail_optional_preview">Prévia</string>
+    <string name="live_picker_hint">Você pode confirmar onde ele vai na próxima tela.</string>
+
+    <string name="gallery_set_wallpaper">Definir da galeria</string>
+    <string name="gallery_photo_title">Minha foto</string>
+</resources>

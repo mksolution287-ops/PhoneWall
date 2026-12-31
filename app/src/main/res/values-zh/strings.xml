@@ -3,7 +3,7 @@
     <string name="app_name" translatable="false">PhoneWall</string>
 
     <!-- Splash -->
-    <string name="splash_tagline">让壁纸生动起来</string>
+    <string name="splash_tagline">充满生命力的壁纸</string>
     <string name="splash_loading">加载中</string>
 
     <!-- Common actions -->
@@ -20,8 +20,8 @@
 
     <!-- Language -->
     <string name="language_step">第 1 步，共 4 步</string>
-    <string name="language_title">选择语言</string>
-    <string name="language_subtitle">您可以随时在设置中更改。</string>
+    <string name="language_title">选择你的语言</string>
+    <string name="language_subtitle">你可以随时在设置中更改。</string>
     <string name="language_search_hint">搜索语言</string>
     <string name="language_name_en">英语</string>
     <string name="language_name_hi">印地语</string>
@@ -32,19 +32,19 @@
     <string name="language_native_de">德语</string>
     <string name="language_native_ar">阿拉伯语</string>
     <string name="language_native_ja">日语</string>
-    <string name="language_native_zh">普通话</string>
+    <string name="language_native_zh">中文</string>
     <string name="language_native_ko">韩语</string>
 
     <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
     <string name="onboarding_title_1">精美 4K 壁纸，%1$s</string>
     <string name="onboarding_highlight_1">每日精选</string>
-    <string name="onboarding_body_1">每张壁纸都经过精心挑选，确保在任何屏幕上都清晰细腻——从 AMOLED 纯黑到鲜艳渐变。</string>
+    <string name="onboarding_body_1">每张壁纸都经过精心挑选，在任何屏幕上都能呈现清晰细节——从 AMOLED 深黑到鲜艳渐变。</string>
     <string name="onboarding_title_2">适合每一种%1$s的合集</string>
     <string name="onboarding_highlight_2">心情</string>
-    <string name="onboarding_body_2">浏览主题合集——宁静自然、深邃太空、大胆抽象——并保存你喜欢的。</string>
+    <string name="onboarding_body_2">浏览主题合集——宁静自然、深邃太空、大胆抽象——并收藏你喜欢的。</string>
     <string name="onboarding_title_3">%1$s即可应用</string>
     <string name="onboarding_highlight_3">一键</string>
-    <string name="onboarding_body_3">在主屏幕和锁屏上预览，然后立即设置——或让 Lumora 每天为你自动更换。</string>
+    <string name="onboarding_body_3">在主屏幕和锁屏上预览，然后立即设置——或让 PhoneWall 每天自动为你更新。</string>
     <string name="onboarding_page_indicator">第 %1$d 页，共 %2$d 页</string>
     <string name="onboarding_badge_4k">4K</string>
     <string name="onboarding_badge_hdr">HDR</string>
@@ -63,7 +63,7 @@
     <string name="home_title">发现</string>
     <string name="home_search_hint">搜索壁纸、颜色、心情</string>
     <string name="home_wotd">今日壁纸</string>
-    <string name="home_fresh_drops">新鲜上架</string>
+    <string name="home_fresh_drops">最新上架</string>
 
     <!-- Category chips -->
     <string name="category_all">全部</string>
@@ -91,22 +91,22 @@
     <string name="collections_featured">精选</string>
     <string name="collection_amoled_title">午夜 AMOLED</string>
     <string name="collection_amoled_desc">真正的纯黑壁纸，节省电量</string>
-    <string name="collection_nature_title">走进荒野</string>
+    <string name="collection_nature_title">走进自然</string>
     <string name="collection_nature_desc">森林、山峰与开阔水域</string>
     <string name="collection_space_title">深空</string>
     <string name="collection_space_desc">星云、行星与星空</string>
-    <string name="collection_neon_title">流动霓虹</string>
-    <string name="collection_neon_desc">大胆发光的抽象作品</string>
-    <string name="collection_minimal_title">沙漠静谧</string>
-    <string name="collection_minimal_desc">安静极简的场景</string>
+    <string name="collection_neon_title">液态霓虹</string>
+    <string name="collection_neon_desc">大胆、发光的抽象</string>
+    <string name="collection_minimal_title">沙漠宁静</string>
+    <string name="collection_minimal_desc">安静、极简的场景</string>
     <string name="collection_city_title">城市之光</string>
-    <string name="collection_city_desc">夜幕下的天际线</string>
+    <string name="collection_city_desc">夜幕降临后的天际线</string>
     <string name="collection_mountains_title">高峰</string>
-    <string name="collection_mountains_desc">云上的山脉</string>
+    <string name="collection_mountains_desc">云端之上的山脉</string>
     <string name="collection_animals_title">动物</string>
     <string name="collection_animals_desc">可爱的动物</string>
     <string name="collection_anime_title">动漫</string>
-    <string name="collection_anime_desc">进入动漫世界</string>
+    <string name="collection_anime_desc">走进动漫世界</string>
     <string name="collection_cars_title">汽车</string>
     <string name="collection_cars_desc">现代与经典合集</string>
     <string name="collection_movies_title">电影</string>
@@ -131,18 +131,18 @@
         <item quantity="one">已保存 %1$d 张壁纸</item>
         <item quantity="other">已保存 %1$d 张壁纸</item>
     </plurals>
-    <string name="favorites_shuffle_title">自动轮换收藏</string>
-    <string name="favorites_shuffle_body">自动从收藏中更换壁纸</string>
+    <string name="favorites_shuffle_title">自动轮播收藏</string>
+    <string name="favorites_shuffle_body">从你的收藏中自动更换</string>
     <string name="favorites_empty_title">还没有收藏</string>
-    <string name="favorites_empty_body">点击任意壁纸上的心形图标即可保存到这里。</string>
+    <string name="favorites_empty_body">点击任意壁纸上的爱心即可收藏到这里。</string>
 
     <!-- Settings -->
-    <string name="settings_subtitle">打造专属体验</string>
+    <string name="settings_subtitle">打造你的专属风格</string>
     <string name="settings_title">设置</string>
-    <string name="settings_pro_title">Lumora Pro</string>
-    <string name="settings_pro_body">无广告、无限下载，抢先体验新内容。</string>
+    <string name="settings_pro_title">PhoneWall Pro</string>
+    <string name="settings_pro_body">无广告、无限下载，以及新壁纸优先体验。</string>
     <string name="settings_pro_cta">升级</string>
-    <string name="settings_pro_soon">Lumora Pro 即将推出。</string>
+    <string name="settings_pro_soon">PhoneWall Pro 即将推出。</string>
     <string name="settings_section_preferences">偏好设置</string>
     <string name="settings_section_content">内容</string>
     <string name="settings_section_automation">自动化</string>
@@ -153,22 +153,22 @@
     <string name="theme_dark">深色</string>
     <string name="theme_light">浅色</string>
     <string name="settings_categories">分类</string>
-    <string name="settings_categories_hint">至少选择一项</string>
+    <string name="settings_categories_hint">至少选择一个</string>
     <string name="settings_min_resolution">最低分辨率</string>
-    <string name="resolution_any">不限</string>
+    <string name="resolution_any">任意</string>
     <string name="resolution_fhd">Full HD (1920×1080)</string>
     <string name="resolution_qhd">QHD (2560×1440)</string>
     <string name="resolution_uhd">4K (3840×2160)</string>
     <string name="settings_portrait_only">仅竖屏</string>
-    <string name="settings_portrait_only_body">只显示适合你屏幕的竖屏壁纸</string>
+    <string name="settings_portrait_only_body">只显示适合手机屏幕的竖屏壁纸</string>
     <string name="settings_auto_change">自动更换壁纸</string>
     <string name="settings_auto_change_body">每 24 小时更换一张新壁纸</string>
     <string name="settings_auto_change_target">应用到</string>
-    <string name="settings_rate">评价 Lumora</string>
+    <string name="settings_rate">给 PhoneWall 评分</string>
     <string name="settings_privacy">隐私政策</string>
     <string name="settings_source">壁纸来源：Wallhaven</string>
     <string name="settings_version">版本 %1$s</string>
-    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/phonewall/home</string>
     <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
 
     <!-- Wallpaper targets -->
@@ -190,19 +190,27 @@
     <string name="msg_wallpaper_applying">正在应用壁纸…</string>
     <string name="msg_wallpaper_set">壁纸已应用</string>
     <string name="msg_wallpaper_failed">无法设置壁纸，请重试。</string>
-    <string name="msg_download_started">正在保存到 Pictures/Lumora</string>
+    <string name="msg_download_started">正在下载壁纸...</string>
+    <string name="msg_download_complete">壁纸已保存</string>
     <string name="msg_download_failed">下载失败，请重试。</string>
     <string name="msg_storage_permission">需要存储权限才能在此设备上保存壁纸。</string>
 
     <!-- Browse / search -->
-    <string name="browse_results_for">“%1$s” 的搜索结果</string>
+    <string name="browse_results_for">“%1$s”的搜索结果</string>
     <string name="empty_results_title">未找到壁纸</string>
-    <string name="empty_results_body">请尝试其他关键词。</string>
+    <string name="empty_results_body">返回并尝试其他搜索。</string>
+    <string name="loading_wallpapers">正在寻找壁纸...</string>
+    <string name="empty_collection_body">选择其他合集，或检查设置中的壁纸筛选条件。</string>
+    <string name="empty_feed_body">尝试其他分类，或检查设置中的壁纸筛选条件。</string>
+    <string name="action_show_all_wallpapers">显示全部壁纸</string>
+    <string name="wallpaper_media_unavailable">壁纸不可用</string>
+    <string name="preview_playback_unavailable">无法加载视频预览。</string>
+    <string name="detail_preview_and_set">预览并设置</string>
 
     <!-- Errors -->
-    <string name="error_network">您已离线，请检查网络连接。</string>
-    <string name="error_rate_limited">请求过于频繁，请一分钟后再试。</string>
-    <string name="error_unauthorized">您的 Wallhaven API 密钥无效。</string>
+    <string name="error_network">你已离线，请检查网络连接。</string>
+    <string name="error_rate_limited">请求过多，请一分钟后再试。</string>
+    <string name="error_unauthorized">你的 Wallhaven API 密钥无效。</string>
     <string name="error_generic">出了点问题。</string>
 
     <!-- Accessibility -->
@@ -212,37 +220,63 @@
     <string name="cd_favorite_add">添加到收藏</string>
     <string name="cd_favorite_remove">从收藏中移除</string>
     <string name="cd_set_wallpaper">设为壁纸</string>
-    <string name="cd_selected">已选择</string>
+    <string name="cd_selected">已选中</string>
     <string name="cd_wallpaper">壁纸 %1$s</string>
-    <string name="cd_logo">Lumora 标志</string>
+    <string name="cd_live_wallpaper">动态壁纸 %1$s</string>
+    <string name="cd_logo">PhoneWall 标志</string>
 
-    <string name="preview_set_on">设置到 %1$s</string>
-    <string name="preview_set_both">同时设置到两个屏幕</string>
+    <string name="preview_set_on">设置到%1$s</string>
+    <string name="preview_set_both">设置到两个屏幕</string>
+    <string name="preview_screen_hint">滑动或点击主屏幕和锁屏以切换。</string>
+    <string name="wallpaper_generic_title">壁纸</string>
+    <string name="wallpaper_live_generic_title">动态壁纸</string>
     <string name="preview_hint">滑动切换屏幕 · 点击隐藏控件</string>
     <string name="preview_swipe_unlock">向上滑动解锁</string>
     <string name="cd_close_preview">关闭预览</string>
 
     <string name="pexels_url" translatable="false">https://www.pexels.com</string>
-    <string name="pexels_attribution">照片由 Pexels 提供</string>
-    <string name="detail_photo_by_pexels">照片由 %1$s 拍摄（Pexels）</string>
+    <string name="pexels_attribution">图片由 Pexels 提供</string>
+    <string name="detail_photo_by_pexels">由 %1$s 拍摄于 Pexels</string>
 
     <string name="category_live">动态</string>
     <string name="category_animals">动物</string>
     <string name="category_travel">旅行</string>
-    <string name="category_architecture">建筑</string>.....
+    <string name="category_architecture">建筑</string>
     <string name="category_food">美食</string>
-    <string name="category_sports">体育</string>
+    <string name="category_sports">运动</string>
     <string name="category_science">科学</string>
     <string name="category_music">音乐</string>
     <string name="category_fashion">时尚</string>
     <string name="preview_set_live">设为动态壁纸</string>
     <string name="msg_live_opened">选择应用位置</string>
-    <string name="live_wallpaper_description">Lumora 动态壁纸</string>
+    <string name="live_wallpaper_description">PhoneWall 动态壁纸</string>
 
     <string name="pixabay_url" translatable="false">https://pixabay.com</string>
     <string name="pixabay_attribution">图片和视频来自 Pixabay</string>
-    <string name="detail_photo_by_pixabay">照片由 %1$s 拍摄（Pixabay）</string>
-    <string name="detail_video_by_pixabay">视频由 %1$s 拍摄（Pixabay）</string>
+    <string name="detail_photo_by_pixabay">由 %1$s 拍摄于 Pixabay</string>
+    <string name="detail_video_by_pixabay">由 %1$s 拍摄于 Pixabay 的视频</string>
+
     <string name="collections_empty">空合集</string>
 
+    <string name="language_native_pt">葡萄牙语</string>
+    <string name="language_native_tr">土耳其语</string>
+    <string name="guide_language">选择你的语言，然后点击对勾。</string>
+    <string name="guide_title">如何设置壁纸</string>
+    <string name="guide_find">找到一张壁纸</string>
+    <string name="guide_find_body">浏览分类或搜索你喜欢的内容。点击壁纸即可打开。</string>
+    <string name="guide_preview">预览你的屏幕</string>
+    <string name="guide_preview_body">点击“设为壁纸”并选择屏幕。在主屏幕和锁屏之间切换查看效果。</string>
+    <string name="guide_apply">让它成为你的</string>
+    <string name="guide_apply_body">选择主屏幕、锁屏或两者。动态壁纸请按照 Android 壁纸选择器操作。</string>
+    <string name="guide_done">完成</string>
+    <string name="guide_skip">跳过</string>
+    <string name="coach_language">点击中文或选择你的语言。</string>
+    <string name="coach_select">点击你喜欢的壁纸。</string>
+    <string name="coach_preview">点击“设为壁纸”并选择屏幕。</string>
+    <string name="coach_apply">选择要设置壁纸的位置。</string>
+    <string name="detail_optional_preview">预览</string>
+    <string name="live_picker_hint">你可以在下一个屏幕确认应用位置。</string>
+
+    <string name="gallery_set_wallpaper">从相册设置</string>
+    <string name="gallery_photo_title">我的照片</string>
 </resources>

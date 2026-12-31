@@ -88,6 +88,9 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+configurations.configureEach {
+    exclude(group = "com.google.android.libraries.ads.mobile.sdk", module = "ads-mobile-sdk")
+}
 dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20090211")
@@ -144,5 +147,7 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     implementation("io.coil-kt.coil3:coil-video:3.0.4")
-
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
+    implementation("com.google.ads.mediation:facebook:6.22.1.0")
+    implementation("com.google.ads.mediation:applovin:13.7.1.0")
 }

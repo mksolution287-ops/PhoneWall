@@ -176,9 +176,12 @@ fun LanguageScreen(
             }
         }
 
-        NativeAdSlot(
-            size = NativeAdSize.LARGE,
-        )
+        // No ad under the dimmed guide layer.
+        if (guide.step != GuideStep.LANGUAGE) {
+            NativeAdSlot(
+                size = NativeAdSize.LARGE,
+            )
+        }
     }
 }
 

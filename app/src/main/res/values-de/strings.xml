@@ -20,7 +20,7 @@
 
     <!-- Language -->
     <string name="language_step">Schritt 1 von 4</string>
-    <string name="language_title">Sprache wählen</string>
+    <string name="language_title">Wähle deine Sprache</string>
     <string name="language_subtitle">Du kannst das jederzeit in den Einstellungen ändern.</string>
     <string name="language_search_hint">Sprache suchen</string>
     <string name="language_name_en">Englisch</string>
@@ -38,19 +38,19 @@
     <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
     <string name="onboarding_title_1">Atemberaubende 4K-Hintergründe, %1$s</string>
     <string name="onboarding_highlight_1">täglich handverlesen</string>
-    <string name="onboarding_body_1">Jeder Hintergrund ist für gestochen scharfe Details auf jedem Bildschirm ausgewählt – von AMOLED-Schwarz bis hin zu lebendigen Verläufen.</string>
+    <string name="onboarding_body_1">Jeder Hintergrund ist für scharfe Details auf jedem Display kuratiert – von tiefen AMOLED-Schwarztönen bis zu lebendigen Verläufen.</string>
     <string name="onboarding_title_2">Eine Sammlung für jede %1$s</string>
     <string name="onboarding_highlight_2">Stimmung</string>
-    <string name="onboarding_body_2">Durchsuche thematische Sets – ruhige Natur, tiefer Weltraum, kühne Abstrakte – und speichere die, die dir gefallen.</string>
+    <string name="onboarding_body_2">Durchstöbere thematische Sets – ruhige Natur, tiefer Weltraum, kühne Abstrakte – und speichere, was dir gefällt.</string>
     <string name="onboarding_title_3">Anwenden in %1$s</string>
     <string name="onboarding_highlight_3">einem Tipp</string>
-    <string name="onboarding_body_3">Vorschau auf Start- und Sperrbildschirm, dann sofort festlegen – oder lass Lumora ihn täglich für dich erneuern.</string>
+    <string name="onboarding_body_3">Vorschau auf Start- und Sperrbildschirm, dann sofort festlegen – oder lass PhoneWall ihn täglich für dich erneuern.</string>
     <string name="onboarding_page_indicator">Seite %1$d von %2$d</string>
     <string name="onboarding_badge_4k">4K</string>
     <string name="onboarding_badge_hdr">HDR</string>
 
     <!-- Navigation -->
-    <string name="nav_home">Startseite</string>
+    <string name="nav_home">Start</string>
     <string name="nav_collections">Sammlungen</string>
     <string name="nav_trending">Trends</string>
     <string name="nav_favorites">Favoriten</string>
@@ -79,7 +79,7 @@
     <!-- Wallhaven content categories -->
     <string name="content_general">Allgemein</string>
     <string name="content_anime">Anime</string>
-    <string name="content_people">Personen</string>
+    <string name="content_people">Menschen</string>
 
     <!-- Wallpaper meta -->
     <string name="meta_separator">%1$s · %2$s</string>
@@ -90,7 +90,7 @@
     <string name="collections_title">Sammlungen</string>
     <string name="collections_featured">Empfohlen</string>
     <string name="collection_amoled_title">Mitternacht AMOLED</string>
-    <string name="collection_amoled_desc">Echtes Schwarz, das Akku spart</string>
+    <string name="collection_amoled_desc">Echte Schwarz-Hintergründe, die Akku sparen</string>
     <string name="collection_nature_title">In die Wildnis</string>
     <string name="collection_nature_desc">Wälder, Gipfel und offenes Wasser</string>
     <string name="collection_space_title">Tiefer Weltraum</string>
@@ -98,7 +98,7 @@
     <string name="collection_neon_title">Flüssiges Neon</string>
     <string name="collection_neon_desc">Kühne, leuchtende Abstrakte</string>
     <string name="collection_minimal_title">Wüstenruhe</string>
-    <string name="collection_minimal_desc">Ruhige, minimale Szenen</string>
+    <string name="collection_minimal_desc">Ruhige, minimalistische Szenen</string>
     <string name="collection_city_title">Stadtlichter</string>
     <string name="collection_city_desc">Skyline nach Einbruch der Dunkelheit</string>
     <string name="collection_mountains_title">Hohe Gipfel</string>
@@ -106,20 +106,20 @@
     <string name="collection_animals_title">Tiere</string>
     <string name="collection_animals_desc">Niedliche Tiere</string>
     <string name="collection_anime_title">Anime</string>
-    <string name="collection_anime_desc">In der Welt des Anime</string>
+    <string name="collection_anime_desc">Im Anime-Universum</string>
     <string name="collection_cars_title">Autos</string>
     <string name="collection_cars_desc">Moderne und klassische Sammlungen</string>
     <string name="collection_movies_title">Filme</string>
-    <string name="collection_movies_desc">Atemberaubende Filmsammlung</string>
+    <string name="collection_movies_desc">Beeindruckende Filmsammlung</string>
     <string name="collection_superhero_title">Superhelden</string>
-    <string name="collection_superhero_desc">Retter, Hoffnung und Helden</string>
+    <string name="collection_superhero_desc">Retter, Hoffnung und Held</string>
 
     <!-- Trending -->
-    <string name="trending_subtitle">Was alle gerade einstellen</string>
+    <string name="trending_subtitle">Was gerade alle einstellen</string>
     <string name="trending_title">Trends</string>
     <string name="trending_today">Heute</string>
     <string name="trending_week">Diese Woche</string>
-    <string name="trending_month">Dieser Monat</string>
+    <string name="trending_month">Diesen Monat</string>
     <string name="trending_year">Dieses Jahr</string>
     <string name="trending_hot">Beliebt</string>
     <string name="trending_set_now">Jetzt einstellen</string>
@@ -132,17 +132,17 @@
         <item quantity="other">%1$d gespeicherte Hintergründe</item>
     </plurals>
     <string name="favorites_shuffle_title">Favoriten automatisch mischen</string>
-    <string name="favorites_shuffle_body">Automatisch aus deinen Favoriten wechseln</string>
+    <string name="favorites_shuffle_body">Wechselt automatisch zwischen deinen Favoriten</string>
     <string name="favorites_empty_title">Noch keine Favoriten</string>
     <string name="favorites_empty_body">Tippe auf das Herz bei einem Hintergrund, um ihn hier zu speichern.</string>
 
     <!-- Settings -->
     <string name="settings_subtitle">Mach es zu deinem</string>
     <string name="settings_title">Einstellungen</string>
-    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_title">PhoneWall Pro</string>
     <string name="settings_pro_body">Keine Werbung, unbegrenzte Downloads und frühzeitiger Zugang zu neuen Drops.</string>
     <string name="settings_pro_cta">Upgrade</string>
-    <string name="settings_pro_soon">Lumora Pro kommt bald.</string>
+    <string name="settings_pro_soon">PhoneWall Pro kommt bald.</string>
     <string name="settings_section_preferences">Einstellungen</string>
     <string name="settings_section_content">Inhalt</string>
     <string name="settings_section_automation">Automatisierung</string>
@@ -154,21 +154,21 @@
     <string name="theme_light">Hell</string>
     <string name="settings_categories">Kategorien</string>
     <string name="settings_categories_hint">Mindestens eine auswählen</string>
-    <string name="settings_min_resolution">Mindestauflösung</string>
+    <string name="settings_min_resolution">Minimale Auflösung</string>
     <string name="resolution_any">Beliebig</string>
     <string name="resolution_fhd">Full HD (1920×1080)</string>
     <string name="resolution_qhd">QHD (2560×1440)</string>
     <string name="resolution_uhd">4K (3840×2160)</string>
     <string name="settings_portrait_only">Nur Hochformat</string>
-    <string name="settings_portrait_only_body">Hochformat-Hintergründe anzeigen, die zu deinem Bildschirm passen</string>
+    <string name="settings_portrait_only_body">Zeigt nur Hochformat-Hintergründe, die auf dein Display passen</string>
     <string name="settings_auto_change">Hintergrund automatisch wechseln</string>
-    <string name="settings_auto_change_body">Jeden Tag ein frischer Hintergrund</string>
+    <string name="settings_auto_change_body">Alle 24 Stunden ein neuer Hintergrund</string>
     <string name="settings_auto_change_target">Anwenden auf</string>
-    <string name="settings_rate">Lumora bewerten</string>
-    <string name="settings_privacy">Datenschutzrichtlinie</string>
+    <string name="settings_rate">PhoneWall bewerten</string>
+    <string name="settings_privacy">Datenschutzerklärung</string>
     <string name="settings_source">Hintergründe von Wallhaven</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/phonewall/home</string>
     <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
 
     <!-- Wallpaper targets -->
@@ -190,18 +190,26 @@
     <string name="msg_wallpaper_applying">Hintergrund wird angewendet…</string>
     <string name="msg_wallpaper_set">Hintergrund angewendet</string>
     <string name="msg_wallpaper_failed">Hintergrund konnte nicht festgelegt werden. Bitte erneut versuchen.</string>
-    <string name="msg_download_started">Wird in Pictures/Lumora gespeichert</string>
+    <string name="msg_download_started">Hintergrund wird heruntergeladen...</string>
+    <string name="msg_download_complete">Hintergrund gespeichert</string>
     <string name="msg_download_failed">Download fehlgeschlagen. Bitte erneut versuchen.</string>
-    <string name="msg_storage_permission">Speicherberechtigung wird benötigt, um Hintergründe auf diesem Gerät zu speichern.</string>
+    <string name="msg_storage_permission">Speicherberechtigung ist erforderlich, um Hintergründe auf diesem Gerät zu speichern.</string>
 
     <!-- Browse / search -->
     <string name="browse_results_for">Ergebnisse für „%1$s“</string>
     <string name="empty_results_title">Keine Hintergründe gefunden</string>
-    <string name="empty_results_body">Versuche ein anderes Stichwort.</string>
+    <string name="empty_results_body">Geh zurück und probiere eine andere Suche.</string>
+    <string name="loading_wallpapers">Hintergründe werden gesucht...</string>
+    <string name="empty_collection_body">Wähle eine andere Sammlung oder prüfe deine Hintergrundfilter in den Einstellungen.</string>
+    <string name="empty_feed_body">Probiere eine andere Kategorie oder prüfe deine Hintergrundfilter in den Einstellungen.</string>
+    <string name="action_show_all_wallpapers">Alle Hintergründe anzeigen</string>
+    <string name="wallpaper_media_unavailable">Hintergrund nicht verfügbar</string>
+    <string name="preview_playback_unavailable">Die Video-Vorschau konnte nicht geladen werden.</string>
+    <string name="detail_preview_and_set">Vorschau und festlegen</string>
 
     <!-- Errors -->
     <string name="error_network">Du bist offline. Überprüfe deine Verbindung.</string>
-    <string name="error_rate_limited">Zu viele Anfragen. Bitte in einer Minute erneut versuchen.</string>
+    <string name="error_rate_limited">Zu viele Anfragen. Versuche es in einer Minute erneut.</string>
     <string name="error_unauthorized">Dein Wallhaven-API-Schlüssel ist ungültig.</string>
     <string name="error_generic">Etwas ist schiefgelaufen.</string>
 
@@ -214,11 +222,15 @@
     <string name="cd_set_wallpaper">Als Hintergrund festlegen</string>
     <string name="cd_selected">Ausgewählt</string>
     <string name="cd_wallpaper">Hintergrund %1$s</string>
-    <string name="cd_logo">Lumora-Logo</string>
+    <string name="cd_live_wallpaper">Live-Hintergrund %1$s</string>
+    <string name="cd_logo">PhoneWall-Logo</string>
 
     <string name="preview_set_on">Festlegen auf %1$s</string>
     <string name="preview_set_both">Auf beiden Bildschirmen festlegen</string>
-    <string name="preview_hint">Wischen zum Wechseln der Bildschirme · Tippen zum Ausblenden der Steuerung</string>
+    <string name="preview_screen_hint">Wische oder tippe auf Start und Sperre, um zwischen den Bildschirmen zu wechseln.</string>
+    <string name="wallpaper_generic_title">Hintergrund</string>
+    <string name="wallpaper_live_generic_title">Live-Hintergrund</string>
+    <string name="preview_hint">Wischen zum Wechseln · Tippen, um Steuerelemente auszublenden</string>
     <string name="preview_swipe_unlock">Nach oben wischen zum Entsperren</string>
     <string name="cd_close_preview">Vorschau schließen</string>
 
@@ -237,7 +249,7 @@
     <string name="category_fashion">Mode</string>
     <string name="preview_set_live">Live-Hintergrund festlegen</string>
     <string name="msg_live_opened">Wähle, wo es angewendet werden soll</string>
-    <string name="live_wallpaper_description">Lumora Live-Hintergrund</string>
+    <string name="live_wallpaper_description">PhoneWall Live-Hintergrund</string>
 
     <string name="pixabay_url" translatable="false">https://pixabay.com</string>
     <string name="pixabay_attribution">Bilder und Videos von Pixabay</string>
@@ -245,4 +257,26 @@
     <string name="detail_video_by_pixabay">Video von %1$s auf Pixabay</string>
 
     <string name="collections_empty">Leere Sammlung</string>
+
+    <string name="language_native_pt">Portugiesisch</string>
+    <string name="language_native_tr">Türkisch</string>
+    <string name="guide_language">Wähle deine Sprache und tippe dann auf das Häkchen.</string>
+    <string name="guide_title">So legst du einen Hintergrund fest</string>
+    <string name="guide_find">Finde einen Hintergrund</string>
+    <string name="guide_find_body">Erkunde eine Kategorie oder suche nach etwas, das dir gefällt. Tippe auf einen Hintergrund, um ihn zu öffnen.</string>
+    <string name="guide_preview">Vorschau deines Bildschirms</string>
+    <string name="guide_preview_body">Tippe auf „Als Hintergrund festlegen“ und wähle einen Bildschirm. Wechsle zwischen Start und Sperre, um zu sehen, wie er aussieht.</string>
+    <string name="guide_apply">Mach ihn zu deinem</string>
+    <string name="guide_apply_body">Wähle Start, Sperre oder beide Bildschirme. Bei Live-Hintergründen folge dem Android-Hintergrundwähler.</string>
+    <string name="guide_done">Fertig</string>
+    <string name="guide_skip">Überspringen</string>
+    <string name="coach_language">Tippe auf Deutsch oder wähle deine Sprache.</string>
+    <string name="coach_select">Tippe auf einen Hintergrund, der dir gefällt.</string>
+    <string name="coach_preview">Tippe auf „Als Hintergrund festlegen“ und wähle einen Bildschirm.</string>
+    <string name="coach_apply">Wähle, wo der Hintergrund festgelegt werden soll.</string>
+    <string name="detail_optional_preview">Vorschau</string>
+    <string name="live_picker_hint">Du kannst auf dem nächsten Bildschirm bestätigen, wo er hingehört.</string>
+
+    <string name="gallery_set_wallpaper">Aus Galerie festlegen</string>
+    <string name="gallery_photo_title">Mein Foto</string>
 </resources>

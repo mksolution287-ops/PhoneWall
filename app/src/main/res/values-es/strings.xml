@@ -3,7 +3,7 @@
     <string name="app_name" translatable="false">PhoneWall</string>
 
     <!-- Splash -->
-    <string name="splash_tagline">Fondos de pantalla que se sienten vivos</string>
+    <string name="splash_tagline">Fondos de pantalla que cobran vida</string>
     <string name="splash_loading">Cargando</string>
 
     <!-- Common actions -->
@@ -36,15 +36,15 @@
     <string name="language_native_ko">Coreano</string>
 
     <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
-    <string name="onboarding_title_1">Impresionantes fondos 4K, %1$s</string>
+    <string name="onboarding_title_1">Fondos 4K impresionantes, %1$s</string>
     <string name="onboarding_highlight_1">seleccionados a diario</string>
-    <string name="onboarding_body_1">Cada fondo está curado para un detalle nítido en cualquier pantalla, desde negros AMOLED hasta degradados vivos.</string>
+    <string name="onboarding_body_1">Cada fondo está curado para ofrecer un detalle nítido en cualquier pantalla: desde negros AMOLED hasta degradados vivos.</string>
     <string name="onboarding_title_2">Una colección para cada %1$s</string>
     <string name="onboarding_highlight_2">estado de ánimo</string>
-    <string name="onboarding_body_2">Explora conjuntos temáticos: naturaleza tranquila, espacio profundo, abstractos audaces, y guarda los que te gusten.</string>
+    <string name="onboarding_body_2">Explora colecciones temáticas — naturaleza tranquila, espacio profundo, abstractos audaces — y guarda los que más te gusten.</string>
     <string name="onboarding_title_3">Aplícalo en %1$s</string>
     <string name="onboarding_highlight_3">un toque</string>
-    <string name="onboarding_body_3">Previsualiza en tu pantalla de inicio y de bloqueo, y configúralo al instante, o deja que Lumora lo renueve por ti cada día.</string>
+    <string name="onboarding_body_3">Previsualiza en la pantalla de inicio y de bloqueo, y configúralo al instante — o deja que PhoneWall lo renueve por ti cada día.</string>
     <string name="onboarding_page_indicator">Página %1$d de %2$d</string>
     <string name="onboarding_badge_4k">4K</string>
     <string name="onboarding_badge_hdr">HDR</string>
@@ -86,22 +86,22 @@
     <string name="wallpaper_untitled">Fondo %1$s</string>
 
     <!-- Collections -->
-    <string name="collections_subtitle">Conjuntos curados</string>
+    <string name="collections_subtitle">Colecciones seleccionadas</string>
     <string name="collections_title">Colecciones</string>
     <string name="collections_featured">Destacadas</string>
-    <string name="collection_amoled_title">AMOLED de medianoche</string>
+    <string name="collection_amoled_title">Medianoche AMOLED</string>
     <string name="collection_amoled_desc">Fondos de negro puro que ahorran batería</string>
     <string name="collection_nature_title">En la naturaleza</string>
-    <string name="collection_nature_desc">Bosques, cimas y aguas abiertas</string>
+    <string name="collection_nature_desc">Bosques, cumbres y aguas abiertas</string>
     <string name="collection_space_title">Espacio profundo</string>
     <string name="collection_space_desc">Nebulosas, planetas y campos de estrellas</string>
     <string name="collection_neon_title">Neón líquido</string>
-    <string name="collection_neon_desc">Abstractos audaces y brillantes</string>
+    <string name="collection_neon_desc">Abstractos audaces y luminosos</string>
     <string name="collection_minimal_title">Calma del desierto</string>
     <string name="collection_minimal_desc">Escenas tranquilas y minimalistas</string>
     <string name="collection_city_title">Luces de la ciudad</string>
-    <string name="collection_city_desc">Rascacielos después del anochecer</string>
-    <string name="collection_mountains_title">Cimas altas</string>
+    <string name="collection_city_desc">Horizontes después del anochecer</string>
+    <string name="collection_mountains_title">Cumbres altas</string>
     <string name="collection_mountains_desc">Montañas por encima de las nubes</string>
     <string name="collection_animals_title">Animales</string>
     <string name="collection_animals_desc">Animales adorables</string>
@@ -112,17 +112,17 @@
     <string name="collection_movies_title">Películas</string>
     <string name="collection_movies_desc">Impresionante colección de películas</string>
     <string name="collection_superhero_title">Superhéroes</string>
-    <string name="collection_superhero_desc">Salvadores, esperanza y héroes</string>
+    <string name="collection_superhero_desc">Salvador, esperanza y héroe</string>
 
     <!-- Trending -->
-    <string name="trending_subtitle">Lo que todo el mundo está poniendo</string>
+    <string name="trending_subtitle">Lo que más se está usando</string>
     <string name="trending_title">Tendencias</string>
     <string name="trending_today">Hoy</string>
     <string name="trending_week">Esta semana</string>
     <string name="trending_month">Este mes</string>
     <string name="trending_year">Este año</string>
     <string name="trending_hot">Popular</string>
-    <string name="trending_set_now">Establecer ahora</string>
+    <string name="trending_set_now">Usar ahora</string>
     <string name="trending_rank">%1$02d</string>
 
     <!-- Favorites -->
@@ -131,18 +131,18 @@
         <item quantity="one">%1$d fondo guardado</item>
         <item quantity="other">%1$d fondos guardados</item>
     </plurals>
-    <string name="favorites_shuffle_title">Reproducción aleatoria de favoritos</string>
+    <string name="favorites_shuffle_title">Mezcla automática de favoritos</string>
     <string name="favorites_shuffle_body">Cambia automáticamente entre tus favoritos</string>
     <string name="favorites_empty_title">Aún no hay favoritos</string>
     <string name="favorites_empty_body">Toca el corazón en cualquier fondo para guardarlo aquí.</string>
 
     <!-- Settings -->
-    <string name="settings_subtitle">Hazlo a tu manera</string>
+    <string name="settings_subtitle">Hazlo a tu gusto</string>
     <string name="settings_title">Ajustes</string>
-    <string name="settings_pro_title">Lumora Pro</string>
+    <string name="settings_pro_title">PhoneWall Pro</string>
     <string name="settings_pro_body">Sin anuncios, descargas ilimitadas y acceso anticipado a las novedades.</string>
     <string name="settings_pro_cta">Mejorar</string>
-    <string name="settings_pro_soon">Lumora Pro estará disponible pronto.</string>
+    <string name="settings_pro_soon">PhoneWall Pro llegará pronto.</string>
     <string name="settings_section_preferences">Preferencias</string>
     <string name="settings_section_content">Contenido</string>
     <string name="settings_section_automation">Automatización</string>
@@ -159,16 +159,16 @@
     <string name="resolution_fhd">Full HD (1920×1080)</string>
     <string name="resolution_qhd">QHD (2560×1440)</string>
     <string name="resolution_uhd">4K (3840×2160)</string>
-    <string name="settings_portrait_only">Solo formato vertical</string>
+    <string name="settings_portrait_only">Solo verticales</string>
     <string name="settings_portrait_only_body">Mostrar fondos verticales que se adapten a tu pantalla</string>
     <string name="settings_auto_change">Cambio automático de fondo</string>
     <string name="settings_auto_change_body">Un fondo nuevo cada 24 horas</string>
     <string name="settings_auto_change_target">Aplicar a</string>
-    <string name="settings_rate">Valorar Lumora</string>
+    <string name="settings_rate">Valorar PhoneWall</string>
     <string name="settings_privacy">Política de privacidad</string>
-    <string name="settings_source">Fondos por Wallhaven</string>
+    <string name="settings_source">Fondos de Wallhaven</string>
     <string name="settings_version">Versión %1$s</string>
-    <string name="privacy_policy_url" translatable="false">https://example.com/privacy</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/phonewall/home</string>
     <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
 
     <!-- Wallpaper targets -->
@@ -190,14 +190,22 @@
     <string name="msg_wallpaper_applying">Aplicando fondo…</string>
     <string name="msg_wallpaper_set">Fondo aplicado</string>
     <string name="msg_wallpaper_failed">No se pudo establecer el fondo. Inténtalo de nuevo.</string>
-    <string name="msg_download_started">Guardando en Pictures/Lumora</string>
+    <string name="msg_download_started">Descargando fondo...</string>
+    <string name="msg_download_complete">Fondo guardado</string>
     <string name="msg_download_failed">Error en la descarga. Inténtalo de nuevo.</string>
     <string name="msg_storage_permission">Se necesita permiso de almacenamiento para guardar fondos en este dispositivo.</string>
 
     <!-- Browse / search -->
-    <string name="browse_results_for">Resultados para “%1$s”</string>
+    <string name="browse_results_for">Resultados de “%1$s”</string>
     <string name="empty_results_title">No se encontraron fondos</string>
-    <string name="empty_results_body">Prueba con otra palabra clave.</string>
+    <string name="empty_results_body">Vuelve atrás e intenta una búsqueda diferente.</string>
+    <string name="loading_wallpapers">Buscando fondos...</string>
+    <string name="empty_collection_body">Elige otra colección o revisa los filtros de fondos en Ajustes.</string>
+    <string name="empty_feed_body">Prueba otra categoría o revisa los filtros de fondos en Ajustes.</string>
+    <string name="action_show_all_wallpapers">Mostrar todos los fondos</string>
+    <string name="wallpaper_media_unavailable">Fondo no disponible</string>
+    <string name="preview_playback_unavailable">No se pudo cargar la vista previa del vídeo.</string>
+    <string name="detail_preview_and_set">Previsualizar y establecer</string>
 
     <!-- Errors -->
     <string name="error_network">Estás sin conexión. Comprueba tu conexión.</string>
@@ -214,11 +222,15 @@
     <string name="cd_set_wallpaper">Establecer como fondo</string>
     <string name="cd_selected">Seleccionado</string>
     <string name="cd_wallpaper">Fondo %1$s</string>
-    <string name="cd_logo">Logo de Lumora</string>
+    <string name="cd_live_wallpaper">Fondo animado %1$s</string>
+    <string name="cd_logo">Logo de PhoneWall</string>
 
     <string name="preview_set_on">Establecer en %1$s</string>
     <string name="preview_set_both">Establecer en ambas pantallas</string>
-    <string name="preview_hint">Desliza para cambiar de pantalla · Toca para ocultar controles</string>
+    <string name="preview_screen_hint">Desliza o toca Inicio y Bloqueo para cambiar de pantalla.</string>
+    <string name="wallpaper_generic_title">Fondo</string>
+    <string name="wallpaper_live_generic_title">Fondo animado</string>
+    <string name="preview_hint">Desliza para cambiar de pantalla · Toca para ocultar los controles</string>
     <string name="preview_swipe_unlock">Desliza hacia arriba para desbloquear</string>
     <string name="cd_close_preview">Cerrar vista previa</string>
 
@@ -226,7 +238,7 @@
     <string name="pexels_attribution">Fotos proporcionadas por Pexels</string>
     <string name="detail_photo_by_pexels">Foto de %1$s en Pexels</string>
 
-    <string name="category_live">En vivo</string>
+    <string name="category_live">Animados</string>
     <string name="category_animals">Animales</string>
     <string name="category_travel">Viajes</string>
     <string name="category_architecture">Arquitectura</string>
@@ -235,9 +247,9 @@
     <string name="category_science">Ciencia</string>
     <string name="category_music">Música</string>
     <string name="category_fashion">Moda</string>
-    <string name="preview_set_live">Establecer fondo en vivo</string>
+    <string name="preview_set_live">Establecer fondo animado</string>
     <string name="msg_live_opened">Elige dónde aplicarlo</string>
-    <string name="live_wallpaper_description">Fondo en vivo de Lumora</string>
+    <string name="live_wallpaper_description">Fondo animado de PhoneWall</string>
 
     <string name="pixabay_url" translatable="false">https://pixabay.com</string>
     <string name="pixabay_attribution">Imágenes y vídeos de Pixabay</string>
@@ -245,4 +257,26 @@
     <string name="detail_video_by_pixabay">Vídeo de %1$s en Pixabay</string>
 
     <string name="collections_empty">Colección vacía</string>
+
+    <string name="language_native_pt">Portugués</string>
+    <string name="language_native_tr">Turco</string>
+    <string name="guide_language">Elige tu idioma y luego toca la marca de verificación.</string>
+    <string name="guide_title">Cómo establecer un fondo</string>
+    <string name="guide_find">Encuentra un fondo</string>
+    <string name="guide_find_body">Explora una categoría o busca algo que te guste. Toca un fondo para abrirlo.</string>
+    <string name="guide_preview">Previsualiza tu pantalla</string>
+    <string name="guide_preview_body">Toca Establecer fondo y elige una pantalla. Cambia entre Inicio y Bloqueo para ver cómo queda.</string>
+    <string name="guide_apply">Hazlo tuyo</string>
+    <string name="guide_apply_body">Elige Inicio, Bloqueo o ambas pantallas. Para fondos animados, sigue el selector de fondos de Android.</string>
+    <string name="guide_done">Listo</string>
+    <string name="guide_skip">Omitir</string>
+    <string name="coach_language">Toca Español o elige tu idioma.</string>
+    <string name="coach_select">Toca un fondo que te guste.</string>
+    <string name="coach_preview">Toca Establecer fondo y elige una pantalla.</string>
+    <string name="coach_apply">Elige dónde quieres establecer el fondo.</string>
+    <string name="detail_optional_preview">Vista previa</string>
+    <string name="live_picker_hint">Puedes confirmar dónde va en la siguiente pantalla.</string>
+
+    <string name="gallery_set_wallpaper">Establecer desde la galería</string>
+    <string name="gallery_photo_title">Mi foto</string>
 </resources>

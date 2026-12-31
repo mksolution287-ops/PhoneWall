@@ -1,21 +1,29 @@
 package com.lumora.wallpapers.ui.components
 
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
 import com.lumora.wallpapers.R
 import kotlin.math.roundToInt
 
@@ -43,55 +51,91 @@ val LocalGuide = compositionLocalOf { GuideState() }
 @Composable
 fun Modifier.guideTarget(step: GuideStep): Modifier {
     val guide = LocalGuide.current
-    return onGloballyPositioned { guide.position(step, it.boundsInRoot()) }
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    // Also reports when the step starts after the item has already been laid out.
+    LaunchedEffect(guide, guide.step, bounds) { bounds?.let { guide.position(step, it) } }
+    return onGloballyPositioned { bounds = it.boundsInRoot() }
 }
 
 @Composable
 fun GuideOverlay(guide: GuideState) {
     val step = guide.step ?: return
-    val target = guide.target
-    val density = LocalDensity.current
-    val animation = rememberInfiniteTransition(label = "pointing hand")
-    val bounce by animation.animateFloat(
-        initialValue = 0f, targetValue = 12f,
-        animationSpec = infiniteRepeatable(tween(600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "hand movement",
+    val target = guide.target ?: return
+    var origin by remember { mutableStateOf(Offset.Zero) }
+
+    val fade = remember(step) { Animatable(0f) }
+    LaunchedEffect(step) { fade.animateTo(1f, tween(350)) }
+
+    val pulse by rememberInfiniteTransition(label = "spotlight").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1200, easing = LinearOutSlowInEasing), RepeatMode.Restart),
+        label = "pulse",
     )
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val width = with(density) { maxWidth.toPx() }
-        val height = with(density) { maxHeight.toPx() }
-        val cardWidth = with(density) { 250.dp.toPx() }
-        val cardHeight = with(density) { 112.dp.toPx() }
-        val handSize = with(density) { 44.dp.toPx() }
-        val bounds = target ?: Rect(width / 2, height * 0.3f, width / 2, height * 0.3f)
-        val below = bounds.center.y < height * 0.55f
-        val left = (bounds.center.x - cardWidth / 2).coerceIn(0f, (width - cardWidth).coerceAtLeast(0f))
-        val top = if (below) bounds.bottom + handSize else bounds.top - cardHeight - handSize
-        val cardTop = top.coerceIn(0f, (height - cardHeight).coerceAtLeast(0f))
-        if (target != null) Icon(
-            Icons.Filled.TouchApp, null,
-            Modifier.offset { IntOffset((bounds.center.x - handSize / 2).roundToInt(),
-                (if (below) bounds.bottom - bounce else bounds.top - handSize + bounce).roundToInt()) }
-                .size(44.dp).rotate(if (below) 0f else 180f),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-        Surface(
-            modifier = Modifier.offset { IntOffset(left.roundToInt(), cardTop.roundToInt()) }.width(250.dp),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 8.dp,
-        ) {
-            Column(Modifier.padding(12.dp)) {
-                Text(stringResource(when(step) {
-                    GuideStep.LANGUAGE -> R.string.coach_language
-                    GuideStep.SELECT -> R.string.coach_select
-                    GuideStep.PREVIEW -> R.string.coach_preview
-                    GuideStep.APPLY -> R.string.coach_apply
-                }), style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = { guide.go(null) }, modifier = Modifier.align(Alignment.End)) {
-                    Text(stringResource(R.string.guide_skip))
-                }
+    val accent = MaterialTheme.colorScheme.primary
+    val skipLabel = stringResource(R.string.guide_skip)
+
+    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+        val density = LocalDensity.current
+        val width = constraints.maxWidth.toFloat()
+        val height = constraints.maxHeight.toFloat()
+        val hole = target.translate(-origin).inflate(with(density) { 6.dp.toPx() })
+
+        Canvas(Modifier.fillMaxSize()) {
+            // Grid tiles get rounded corners; rows and buttons get a pill shape.
+            val radius = if (step == GuideStep.SELECT) 20.dp.toPx() else hole.height / 2
+            val cutout = Path().apply { addRoundRect(RoundRect(hole, CornerRadius(radius))) }
+            clipPath(cutout, ClipOp.Difference) {
+                drawRect(Color.Black.copy(alpha = 0.72f * fade.value))
             }
+
+            drawRoundRect(
+                color = accent.copy(alpha = fade.value),
+                topLeft = hole.topLeft,
+                size = hole.size,
+                cornerRadius = CornerRadius(radius),
+                style = Stroke(2.dp.toPx()),
+            )
+            val spread = 14.dp.toPx() * pulse
+            val ring = hole.inflate(spread)
+            drawRoundRect(
+                color = accent.copy(alpha = (1f - pulse) * fade.value),
+                topLeft = ring.topLeft,
+                size = ring.size,
+                cornerRadius = CornerRadius(radius + spread),
+                style = Stroke(3.dp.toPx()),
+            )
+        }
+
+        // Tapping the dimmed area skips the guide. The cutout is left open,
+        // so a tap on the highlighted item reaches the item itself.
+        val top = hole.top.coerceIn(0f, height)
+        val bottom = hole.bottom.coerceIn(0f, height)
+        val left = hole.left.coerceIn(0f, width)
+        val right = hole.right.coerceIn(0f, width)
+        listOf(
+            Rect(0f, 0f, width, top),
+            Rect(0f, bottom, width, height),
+            Rect(0f, top, left, bottom),
+            Rect(right, top, width, bottom),
+        ).forEach { area ->
+            Box(
+                Modifier
+                    .align(AbsoluteAlignment.TopLeft)
+                    .absoluteOffset(
+                        x = with(density) { area.left.roundToInt().toDp() },
+                        y = with(density) { area.top.roundToInt().toDp() },
+                    )
+                    .size(
+                        width = with(density) { area.width.toDp() },
+                        height = with(density) { area.height.toDp() },
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClickLabel = skipLabel,
+                    ) { guide.go(null) },
+            )
         }
     }
 }

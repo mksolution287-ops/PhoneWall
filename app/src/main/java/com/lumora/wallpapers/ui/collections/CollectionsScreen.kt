@@ -43,6 +43,7 @@ import com.lumora.wallpapers.ui.components.Badge
 import com.lumora.wallpapers.ui.components.ScreenHeader
 import com.lumora.wallpapers.ui.components.bottomScrim
 import com.lumora.wallpapers.ui.navigation.BrowseRoute
+import com.lumora.wallpapers.ui.navigation.DetailRoute
 import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.theme.LumoraTheme
 
@@ -77,6 +78,7 @@ private val FEATURED = CuratedCollection.AMOLED
 fun CollectionsScreen(
     contentPadding: PaddingValues,
     onBrowse: (BrowseRoute) -> Unit,
+    onOpenDetail: (DetailRoute) -> Unit,
 ) {
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val titles = CuratedCollection.entries.associateWith { stringResource(it.title) }
@@ -111,6 +113,9 @@ fun CollectionsScreen(
                     title = stringResource(R.string.collections_title),
                 )
             }
+        }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            GalleryWallpaperCard(onPicked = onOpenDetail)
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             FeaturedCollectionCard(

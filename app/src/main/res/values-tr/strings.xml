@@ -1,2 +1,282 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="app_name" translatable="false">PhoneWall</string>
+
+    <!-- Splash -->
+    <string name="splash_tagline">Canlı hissettiren duvar kağıtları</string>
+    <string name="splash_loading">Yükleniyor</string>
+
+    <!-- Common actions -->
+    <string name="action_continue">Devam</string>
+    <string name="action_next">İleri</string>
+    <string name="action_back">Geri</string>
+    <string name="action_skip">Atla</string>
+    <string name="action_get_started">Başla</string>
+    <string name="action_see_all">Tümünü gör</string>
+    <string name="action_retry">Tekrar dene</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_done">Tamam</string>
+    <string name="action_browse">Duvar kağıtlarına göz at</string>
+
+    <!-- Language -->
+    <string name="language_step">Adım 1 / 4</string>
+    <string name="language_title">Dilini seç</string>
+    <string name="language_subtitle">Bunu istediğin zaman Ayarlar’dan değiştirebilirsin.</string>
+    <string name="language_search_hint">Dil ara</string>
+    <string name="language_name_en">İngilizce</string>
+    <string name="language_name_hi">Hintçe</string>
+    <string name="language_name_es">İspanyolca</string>
+    <string name="language_native_en" translatable="false">English</string>
+    <string name="language_native_hi" translatable="false">हिन्दी</string>
+    <string name="language_native_es" translatable="false">Español</string>
+    <string name="language_native_de">Almanca</string>
+    <string name="language_native_ar">Arapça</string>
+    <string name="language_native_ja">Japonca</string>
+    <string name="language_native_zh">Mandarin</string>
+    <string name="language_native_ko">Korece</string>
+
+    <!-- Onboarding: %1$s is replaced by the highlighted phrase -->
+    <string name="onboarding_title_1">Muhteşem 4K duvar kağıtları, %1$s</string>
+    <string name="onboarding_highlight_1">her gün özenle seçilmiş</string>
+    <string name="onboarding_body_1">Her duvar kağıdı, AMOLED’in derin siyahından canlı gradyanlara kadar her ekranda net detay için özenle seçilmiştir.</string>
+    <string name="onboarding_title_2">Her %1$s için bir koleksiyon</string>
+    <string name="onboarding_highlight_2">ruh hali</string>
+    <string name="onboarding_body_2">Temalı setlere göz at — sakin doğa, derin uzay, cesur soyutlar — ve beğendiklerini kaydet.</string>
+    <string name="onboarding_title_3">%1$s ile uygula</string>
+    <string name="onboarding_highlight_3">tek dokunuş</string>
+    <string name="onboarding_body_3">Ana ekran ve kilit ekranında önizle, sonra anında ayarla — ya da PhoneWall’ın her gün yenilemesine izin ver.</string>
+    <string name="onboarding_page_indicator">Sayfa %1$d / %2$d</string>
+    <string name="onboarding_badge_4k">4K</string>
+    <string name="onboarding_badge_hdr">HDR</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_collections">Koleksiyonlar</string>
+    <string name="nav_trending">Trendler</string>
+    <string name="nav_favorites">Favoriler</string>
+    <string name="nav_settings">Ayarlar</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Günaydın</string>
+    <string name="home_greeting_afternoon">İyi günler</string>
+    <string name="home_greeting_evening">İyi akşamlar</string>
+    <string name="home_title">Keşfet</string>
+    <string name="home_search_hint">Duvar kağıdı, renk, ruh hali ara</string>
+    <string name="home_wotd">Günün duvar kağıdı</string>
+    <string name="home_fresh_drops">Yeni eklenenler</string>
+
+    <!-- Category chips -->
+    <string name="category_all">Tümü</string>
+    <string name="category_abstract">Soyut</string>
+    <string name="category_amoled">AMOLED</string>
+    <string name="category_nature">Doğa</string>
+    <string name="category_space">Uzay</string>
+    <string name="category_minimal">Minimal</string>
+    <string name="category_city">Şehir</string>
+    <string name="category_cars">Arabalar</string>
+    <string name="category_anime">Anime</string>
+
+    <!-- Wallhaven content categories -->
+    <string name="content_general">Genel</string>
+    <string name="content_anime">Anime</string>
+    <string name="content_people">İnsanlar</string>
+
+    <!-- Wallpaper meta -->
+    <string name="meta_separator">%1$s · %2$s</string>
+    <string name="wallpaper_untitled">Duvar kağıdı %1$s</string>
+
+    <!-- Collections -->
+    <string name="collections_subtitle">Özenle seçilmiş setler</string>
+    <string name="collections_title">Koleksiyonlar</string>
+    <string name="collections_featured">Öne çıkanlar</string>
+    <string name="collection_amoled_title">Gece Yarısı AMOLED</string>
+    <string name="collection_amoled_desc">Pil tasarrufu sağlayan gerçek siyah duvar kağıtları</string>
+    <string name="collection_nature_title">Doğaya</string>
+    <string name="collection_nature_desc">Ormanlar, zirveler ve açık sular</string>
+    <string name="collection_space_title">Derin Uzay</string>
+    <string name="collection_space_desc">Nebulalar, gezegenler ve yıldız alanları</string>
+    <string name="collection_neon_title">Sıvı Neon</string>
+    <string name="collection_neon_desc">Cesur, parlayan soyutlar</string>
+    <string name="collection_minimal_title">Çöl Huzuru</string>
+    <string name="collection_minimal_desc">Sakin, minimal sahneler</string>
+    <string name="collection_city_title">Şehir Işıkları</string>
+    <string name="collection_city_desc">Karanlık sonrası silüetler</string>
+    <string name="collection_mountains_title">Yüksek Zirveler</string>
+    <string name="collection_mountains_desc">Bulutların üzerindeki dağlar</string>
+    <string name="collection_animals_title">Hayvanlar</string>
+    <string name="collection_animals_desc">Sevimli hayvanlar</string>
+    <string name="collection_anime_title">Anime</string>
+    <string name="collection_anime_desc">Anime dünyasının içinde</string>
+    <string name="collection_cars_title">Arabalar</string>
+    <string name="collection_cars_desc">Modern ve klasik koleksiyonlar</string>
+    <string name="collection_movies_title">Filmler</string>
+    <string name="collection_movies_desc">Muhteşem film koleksiyonu</string>
+    <string name="collection_superhero_title">Süper Kahraman</string>
+    <string name="collection_superhero_desc">Kurtarıcı, umut ve kahraman</string>
+
+    <!-- Trending -->
+    <string name="trending_subtitle">Herkesin ayarladığı</string>
+    <string name="trending_title">Trendler</string>
+    <string name="trending_today">Bugün</string>
+    <string name="trending_week">Bu hafta</string>
+    <string name="trending_month">Bu ay</string>
+    <string name="trending_year">Bu yıl</string>
+    <string name="trending_hot">Popüler</string>
+    <string name="trending_set_now">Şimdi ayarla</string>
+    <string name="trending_rank">%1$02d</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favoriler</string>
+    <plurals name="favorites_count">
+        <item quantity="one">%1$d kaydedilmiş duvar kağıdı</item>
+        <item quantity="other">%1$d kaydedilmiş duvar kağıdı</item>
+    </plurals>
+    <string name="favorites_shuffle_title">Favorileri otomatik karıştır</string>
+    <string name="favorites_shuffle_body">Favorilerinden otomatik olarak değiştir</string>
+    <string name="favorites_empty_title">Henüz favori yok</string>
+    <string name="favorites_empty_body">Herhangi bir duvar kağıdındaki kalbe dokunarak buraya kaydet.</string>
+
+    <!-- Settings -->
+    <string name="settings_subtitle">Kendine göre ayarla</string>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_pro_title">PhoneWall Pro</string>
+    <string name="settings_pro_body">Reklamsız, sınırsız indirme ve yeni eklemelere erken erişim.</string>
+    <string name="settings_pro_cta">Yükselt</string>
+    <string name="settings_pro_soon">PhoneWall Pro yakında geliyor.</string>
+    <string name="settings_section_preferences">Tercihler</string>
+    <string name="settings_section_content">İçerik</string>
+    <string name="settings_section_automation">Otomasyon</string>
+    <string name="settings_section_about">Hakkında</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistem varsayılanı</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_light">Açık</string>
+    <string name="settings_categories">Kategoriler</string>
+    <string name="settings_categories_hint">En az bir tane seç</string>
+    <string name="settings_min_resolution">Minimum çözünürlük</string>
+    <string name="resolution_any">Herhangi</string>
+    <string name="resolution_fhd">Full HD (1920×1080)</string>
+    <string name="resolution_qhd">QHD (2560×1440)</string>
+    <string name="resolution_uhd">4K (3840×2160)</string>
+    <string name="settings_portrait_only">Sadece dikey</string>
+    <string name="settings_portrait_only_body">Ekranına uyan dikey duvar kağıtlarını göster</string>
+    <string name="settings_auto_change">Duvar kağıdını otomatik değiştir</string>
+    <string name="settings_auto_change_body">Her 24 saatte bir yeni duvar kağıdı</string>
+    <string name="settings_auto_change_target">Uygula</string>
+    <string name="settings_rate">PhoneWall’ı değerlendir</string>
+    <string name="settings_privacy">Gizlilik politikası</string>
+    <string name="settings_source">Duvar kağıtları Wallhaven’dan</string>
+    <string name="settings_version">Sürüm %1$s</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/phonewall/home</string>
+    <string name="wallhaven_url" translatable="false">https://wallhaven.cc</string>
+
+    <!-- Wallpaper targets -->
+    <string name="target_home">Ana ekran</string>
+    <string name="target_lock">Kilit ekranı</string>
+    <string name="target_both">Her ikisi</string>
+
+    <!-- Detail -->
+    <string name="detail_set_wallpaper">Duvar kağıdı yap</string>
+    <string name="detail_set_on">Duvar kağıdını ayarla</string>
+    <string name="detail_download">İndir</string>
+    <string name="detail_resolution">Çözünürlük</string>
+    <string name="detail_size">Boyut</string>
+    <string name="detail_views">Görüntülenme</string>
+    <string name="detail_saves">Kaydetme</string>
+    <string name="detail_uploader">%1$s tarafından</string>
+    <string name="detail_tags">Etiketler</string>
+    <string name="detail_palette">Palet</string>
+    <string name="msg_wallpaper_applying">Duvar kağıdı uygulanıyor…</string>
+    <string name="msg_wallpaper_set">Duvar kağıdı uygulandı</string>
+    <string name="msg_wallpaper_failed">Duvar kağıdı ayarlanamadı. Tekrar dene.</string>
+    <string name="msg_download_started">Duvar kağıdı indiriliyor...</string>
+    <string name="msg_download_complete">Duvar kağıdı kaydedildi</string>
+    <string name="msg_download_failed">İndirme başarısız. Tekrar dene.</string>
+    <string name="msg_storage_permission">Bu cihazda duvar kağıdı kaydetmek için depolama izni gereklidir.</string>
+
+    <!-- Browse / search -->
+    <string name="browse_results_for">“%1$s” için sonuçlar</string>
+    <string name="empty_results_title">Duvar kağıdı bulunamadı</string>
+    <string name="empty_results_body">Geri dön ve farklı bir arama dene.</string>
+    <string name="loading_wallpapers">Duvar kağıtları aranıyor...</string>
+    <string name="empty_collection_body">Başka bir koleksiyon seç veya Ayarlar’daki duvar kağıdı filtrelerini kontrol et.</string>
+    <string name="empty_feed_body">Başka bir kategori dene veya Ayarlar’daki duvar kağıdı filtrelerini kontrol et.</string>
+    <string name="action_show_all_wallpapers">Tüm duvar kağıtlarını göster</string>
+    <string name="wallpaper_media_unavailable">Duvar kağıdı kullanılamıyor</string>
+    <string name="preview_playback_unavailable">Video önizlemesi yüklenemedi.</string>
+    <string name="detail_preview_and_set">Önizle ve ayarla</string>
+
+    <!-- Errors -->
+    <string name="error_network">Çevrimdışısın. Bağlantını kontrol et.</string>
+    <string name="error_rate_limited">Çok fazla istek. Bir dakika sonra tekrar dene.</string>
+    <string name="error_unauthorized">Wallhaven API anahtarın geçersiz.</string>
+    <string name="error_generic">Bir şeyler ters gitti.</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Geri</string>
+    <string name="cd_search">Ara</string>
+    <string name="cd_clear_search">Aramayı temizle</string>
+    <string name="cd_favorite_add">Favorilere ekle</string>
+    <string name="cd_favorite_remove">Favorilerden çıkar</string>
+    <string name="cd_set_wallpaper">Duvar kağıdı olarak ayarla</string>
+    <string name="cd_selected">Seçildi</string>
+    <string name="cd_wallpaper">Duvar kağıdı %1$s</string>
+    <string name="cd_live_wallpaper">Canlı duvar kağıdı %1$s</string>
+    <string name="cd_logo">PhoneWall logosu</string>
+
+    <string name="preview_set_on">%1$s olarak ayarla</string>
+    <string name="preview_set_both">Her iki ekrana da ayarla</string>
+    <string name="preview_screen_hint">Ekranları değiştirmek için Ana Sayfa ve Kilit’e kaydır veya dokun.</string>
+    <string name="wallpaper_generic_title">Duvar kağıdı</string>
+    <string name="wallpaper_live_generic_title">Canlı duvar kağıdı</string>
+    <string name="preview_hint">Ekran değiştirmek için kaydır · Kontrolleri gizlemek için dokun</string>
+    <string name="preview_swipe_unlock">Kilidi açmak için yukarı kaydır</string>
+    <string name="cd_close_preview">Önizlemeyi kapat</string>
+
+    <string name="pexels_url" translatable="false">https://www.pexels.com</string>
+    <string name="pexels_attribution">Fotoğraflar Pexels tarafından sağlanmıştır</string>
+    <string name="detail_photo_by_pexels">%1$s tarafından Pexels’te fotoğraf</string>
+
+    <string name="category_live">Canlı</string>
+    <string name="category_animals">Hayvanlar</string>
+    <string name="category_travel">Seyahat</string>
+    <string name="category_architecture">Mimari</string>
+    <string name="category_food">Yemek</string>
+    <string name="category_sports">Spor</string>
+    <string name="category_science">Bilim</string>
+    <string name="category_music">Müzik</string>
+    <string name="category_fashion">Moda</string>
+    <string name="preview_set_live">Canlı duvar kağıdı ayarla</string>
+    <string name="msg_live_opened">Nereye uygulanacağını seç</string>
+    <string name="live_wallpaper_description">PhoneWall canlı duvar kağıdı</string>
+
+    <string name="pixabay_url" translatable="false">https://pixabay.com</string>
+    <string name="pixabay_attribution">Görseller ve videolar Pixabay’den</string>
+    <string name="detail_photo_by_pixabay">%1$s tarafından Pixabay’de fotoğraf</string>
+    <string name="detail_video_by_pixabay">%1$s tarafından Pixabay’de video</string>
+
+    <string name="collections_empty">Boş koleksiyon</string>
+
+    <string name="language_native_pt">Portekizce</string>
+    <string name="language_native_tr">Türkçe</string>
+    <string name="guide_language">Dilini seç, sonra onay işaretine dokun.</string>
+    <string name="guide_title">Duvar kağıdı nasıl ayarlanır</string>
+    <string name="guide_find">Bir duvar kağıdı bul</string>
+    <string name="guide_find_body">Bir kategoriyi keşfet veya beğendiğin bir şeyi ara. Açmak için bir duvar kağıdına dokun.</string>
+    <string name="guide_preview">Ekranını önizle</string>
+    <string name="guide_preview_body">Duvar kağıdı yap’a dokun ve bir ekran seç. Nasıl göründüğünü görmek için Ana Sayfa ve Kilit arasında geçiş yap.</string>
+    <string name="guide_apply">Kendine ait yap</string>
+    <string name="guide_apply_body">Ana Sayfa, Kilit veya her ikisini seç. Canlı duvar kağıtları için Android duvar kağıdı seçicisini takip et.</string>
+    <string name="guide_done">Tamam</string>
+    <string name="guide_skip">Atla</string>
+    <string name="coach_language">Türkçe’ye dokun veya dilini seç.</string>
+    <string name="coach_select">Beğendiğin bir duvar kağıdına dokun.</string>
+    <string name="coach_preview">Duvar kağıdı yap’a dokun ve bir ekran seç.</string>
+    <string name="coach_apply">Duvar kağıdını nereye ayarlayacağını seç.</string>
+    <string name="detail_optional_preview">Önizleme</string>
+    <string name="live_picker_hint">Bir sonraki ekranda nereye gideceğini onaylayabilirsin.</string>
+
+    <string name="gallery_set_wallpaper">Galeriden ayarla</string>
+    <string name="gallery_photo_title">Fotoğrafım</string>
+</resources>

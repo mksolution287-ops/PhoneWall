@@ -20,18 +20,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import com.lumora.wallpapers.ui.components.GuideState
-import com.lumora.wallpapers.ui.components.GuideOverlay
-import com.lumora.wallpapers.ui.components.LocalGuide
-import com.lumora.wallpapers.ui.components.GuideStep
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
@@ -40,11 +38,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.lumora.wallpapers.PhoneWall
+import com.lumora.wallpapers.ads.AdLog
 import com.lumora.wallpapers.ads.BannerAd
 import com.lumora.wallpapers.ads.LocalAds
 import com.lumora.wallpapers.data.model.Wallpaper
 import com.lumora.wallpapers.ui.browse.BrowseScreen
 import com.lumora.wallpapers.ui.collections.CollectionsScreen
+import com.lumora.wallpapers.ui.components.GuideOverlay
+import com.lumora.wallpapers.ui.components.GuideState
+import com.lumora.wallpapers.ui.components.GuideStep
+import com.lumora.wallpapers.ui.components.LocalGuide
 import com.lumora.wallpapers.ui.components.LumoraBottomBar
 import com.lumora.wallpapers.ui.components.TopLevelTab
 import com.lumora.wallpapers.ui.detail.DetailScreen
@@ -70,13 +73,15 @@ import com.lumora.wallpapers.ui.theme.Dimens
 import com.lumora.wallpapers.ui.trending.TrendingScreen
 import com.onesignal.OneSignal
 
+/** One banner shared by all top-level tabs. */
+private const val TABS_BANNER = "main_tabs"
+
 @Composable
 fun LumoraRoot() {
     val container = (LocalContext.current.applicationContext as PhoneWall).container
-    val adConfig by container.ads.config.collectAsState()
-    val adsReady by container.ads.ready.collectAsState()
-    // Reserve space for the adaptive banner only while it can actually show.
-    val bannerPad = if (adsReady && adConfig.adsEnabled && adConfig.bannerEnabled) 60.dp else 0.dp
+    // Reserve space only once the banner has loaded, using its real height.
+    val bannerPad = container.ads.views.banners[TABS_BANNER]
+        ?.takeIf { it.loaded }?.view?.adSize?.height?.dp ?: 0.dp
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -91,9 +96,9 @@ fun LumoraRoot() {
     // Analytics: screen_view for every destination.
     LaunchedEffect(backStackEntry) {
         backStackEntry?.destination?.route?.let { route ->
-            container.analytics.screenView(
-                route.substringAfterLast('.').substringBefore('/').substringBefore('?')
-            )
+            val screen = route.substringAfterLast('.').substringBefore('/').substringBefore('?')
+            AdLog.screen = screen
+            container.analytics.screenView(screen)
         }
     }
 
@@ -125,7 +130,7 @@ fun LumoraRoot() {
                         selected = currentTab ?: TopLevelTab.HOME,
                         onSelect = { tab -> if (tab != currentTab) navController.navigateToTab(tab) },
                     )
-                    BannerAd()
+                    BannerAd(placement = TABS_BANNER)
                 }
             }
             GuideOverlay(guide)
@@ -151,7 +156,8 @@ private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingV
         openingWallpaper = true
         if (ads == null) proceed() else ads.showInterstitialThen("detail_open", proceed = proceed)
     }
-    val openBrowse: (BrowseRoute) -> Unit = { navController.navigate(it) }
+    // singleTop: a double tap must not stack the same screen twice.
+    val openBrowse: (BrowseRoute) -> Unit = { navController.navigate(it) { launchSingleTop = true } }
 
     NavHost(navController = navController, startDestination = SplashRoute) {
         composable<SplashRoute> {
@@ -159,16 +165,16 @@ private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingV
                 navController.navigate(destination) { popUpTo<SplashRoute> { inclusive = true } }
             })
         }
-        composable<LanguageRoute> {
+        composable<LanguageRoute> { entry ->
             LanguageScreen(
                 onContinue = { fromSettings ->
                     if (fromSettings) {
-                        navController.popBackStack()
+                        navController.popFrom(entry)
                     } else {
                         navController.navigate(OnboardingRoute) { popUpTo<LanguageRoute> { inclusive = true } }
                     }
                 },
-                onBack = { navController.popBackStack() },
+                onBack = { navController.popFrom(entry) },
             )
         }
         composable<OnboardingRoute> {
@@ -183,7 +189,11 @@ private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingV
             HomeScreen(contentPadding = tabPadding, onOpenWallpaper = openDetail, onBrowse = openBrowse)
         }
         composable<CollectionsRoute> {
-            CollectionsScreen(contentPadding = tabPadding, onBrowse = openBrowse)
+            CollectionsScreen(
+                contentPadding = tabPadding,
+                onBrowse = openBrowse,
+                onOpenDetail = { route -> navController.navigate(route) { launchSingleTop = true } },
+            )
         }
         composable<TrendingRoute> {
             TrendingScreen(contentPadding = tabPadding, onOpenWallpaper = openDetail)
@@ -198,16 +208,21 @@ private fun LumoraNavHost(navController: NavHostController, tabPadding: PaddingV
         composable<SettingsRoute> {
             SettingsScreen(
                 contentPadding = tabPadding,
-                onOpenLanguage = { navController.navigate(LanguageRoute(fromSettings = true)) },
+                onOpenLanguage = { navController.navigate(LanguageRoute(fromSettings = true)) { launchSingleTop = true } },
             )
         }
-        composable<BrowseRoute> {
-            BrowseScreen(onBack = { navController.popBackStack() }, onOpenWallpaper = openDetail)
+        composable<BrowseRoute> { entry ->
+            BrowseScreen(onBack = { navController.popFrom(entry) }, onOpenWallpaper = openDetail)
         }
-        composable<DetailRoute> {
-            DetailScreen(onBack = { navController.popBackStack() }, onBrowse = openBrowse)
+        composable<DetailRoute> { entry ->
+            DetailScreen(onBack = { navController.popFrom(entry) }, onBrowse = openBrowse)
         }
     }
+}
+
+/** Pops once: a second tap during the exit transition is ignored, and the last screen is never popped. */
+private fun NavHostController.popFrom(entry: NavBackStackEntry) {
+    if (entry.lifecycle.currentState == Lifecycle.State.RESUMED && previousBackStackEntry != null) popBackStack()
 }
 
 private fun NavHostController.navigateToTab(tab: TopLevelTab) {

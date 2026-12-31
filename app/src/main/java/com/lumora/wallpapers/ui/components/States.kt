@@ -168,6 +168,7 @@ fun PagedWallpaperGrid(
     val every = (adConfig?.nativeEveryNItems ?: 0L).toInt().coerceAtLeast(2)
     val adsActive = adTypes.isNotEmpty()
     val unavailable = remember(wallpapers) { mutableStateMapOf<String, Boolean>() }
+
     val visibleKeys by remember(state) {
         derivedStateOf { state.layoutInfo.visibleItemsInfo.map { it.key }.toSet() }
     }

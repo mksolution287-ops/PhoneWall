@@ -78,6 +78,7 @@ import com.lumora.wallpapers.data.repository.WallpaperRepository
 import com.lumora.wallpapers.live.LiveWallpaperApplier
 import com.lumora.wallpapers.system.WallpaperApplier
 import com.lumora.wallpapers.system.WallpaperDownloader
+import com.lumora.wallpapers.ui.collections.isGalleryId
 import com.lumora.wallpapers.ui.common.displayTitle
 import com.lumora.wallpapers.ui.common.lumoraViewModelFactory
 import com.lumora.wallpapers.ui.common.metaLine
@@ -130,13 +131,18 @@ class DetailViewModel(
     private val _applying = MutableStateFlow(false)
     val applying: StateFlow<Boolean> = _applying.asStateFlow()
 
+    private val _applied = MutableStateFlow(false)
+    val applied: StateFlow<Boolean> = _applied.asStateFlow()
+
     private val _messages = Channel<Int>(Channel.BUFFERED)
     /** One-off snackbar messages as string resource ids. */
     val messages: Flow<Int> = _messages.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
-            repository.details(route.id).onSuccess { _wallpaper.value = it }
+        if (!isGalleryId(route.id)) {
+            viewModelScope.launch {
+                repository.details(route.id).onSuccess { _wallpaper.value = it }
+            }
         }
     }
 
@@ -145,7 +151,7 @@ class DetailViewModel(
     }
 
     fun apply(target: WallpaperTarget) {
-        if (_applying.value) return
+        if (_applying.value || _applied.value) return
         viewModelScope.launch {
             _applying.value = true
             _messages.send(R.string.msg_wallpaper_applying)
@@ -161,6 +167,8 @@ class DetailViewModel(
                 success = applier.apply(current.downloadUrl.ifBlank { current.imageUrl }, target).isSuccess
                 doneMessage = R.string.msg_wallpaper_set
             }
+            // For live wallpapers, success only means the system picker opened.
+            if (success && !current.isLive) _applied.value = true
             _applying.value = false
             _messages.send(if (success) doneMessage else R.string.msg_wallpaper_failed)
         }
@@ -211,25 +219,41 @@ fun DetailScreen(
     var failedClip by remember(wallpaper.id) { mutableStateOf<String?>(null) }
     val clip = wallpaper.tilePreviewUrl
     val bundled = rememberBundledLivePreview(wallpaper)
+    val fromGallery = isGalleryId(wallpaper.id)
     val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
     val applying by viewModel.applying.collectAsStateWithLifecycle()
+    val applied by viewModel.applied.collectAsStateWithLifecycle()
     val guide = LocalGuide.current
     var showPreview by rememberSaveable { mutableStateOf(false) }
     var showTargets by rememberSaveable { mutableStateOf(false) }
     var selectedTarget by rememberSaveable { mutableStateOf(WallpaperTarget.HOME) }
     var failedTarget by rememberSaveable { mutableStateOf<WallpaperTarget?>(null) }
     var requestedTarget by rememberSaveable { mutableStateOf<WallpaperTarget?>(null) }
+    val ads by rememberUpdatedState(LocalAds.current)
     val applyTo: (WallpaperTarget) -> Unit = { target ->
         guide.go(null)
         failedTarget = null
         requestedTarget = target
-        viewModel.apply(target)
+        val manager = ads
+        if (wallpaper.isLive && manager != null) {
+            // Ad first, so it doesn't cover the system's live wallpaper picker.
+            manager.showInterstitialThen("live_wallpaper_apply", force = true) { viewModel.apply(target) }
+        } else {
+            viewModel.apply(target)
+        }
     }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val downloadTitle = wallpaper.displayTitle()
 
-    val ads by rememberUpdatedState(LocalAds.current)
+    // Close the sheet and preview as soon as the wallpaper is set.
+    LaunchedEffect(applied) {
+        if (applied) {
+            showPreview = false
+            showTargets = false
+        }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { res ->
             when (res) {
@@ -238,6 +262,10 @@ fun DetailScreen(
                     showTargets = false
                     requestedTarget = null
                     ads?.showInterstitialThen("wallpaper_applied", force = true) {}
+                }
+                R.string.msg_download_started -> {
+                    // The download carries on while the ad is showing.
+                    ads?.showInterstitialThen("wallpaper_download", force = true) {}
                 }
                 R.string.msg_live_opened -> {
                     showPreview = false
@@ -296,7 +324,9 @@ fun DetailScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.cd_back), onBack, size = Dimens.touchTarget)
-            FavoriteButton(isFavorite = isFavorite, onToggle = viewModel::toggleFavorite, size = Dimens.touchTarget)
+            if (!fromGallery) {
+                FavoriteButton(isFavorite = isFavorite, onToggle = viewModel::toggleFavorite, size = Dimens.touchTarget)
+            }
         }
 
         Column(
@@ -309,14 +339,16 @@ fun DetailScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
                 Text(wallpaper.displayTitle(), style = MaterialTheme.typography.headlineMedium, color = onImage)
-                if (wallpaper.uploader != null) {
+                if (fromGallery) {
+                    // No credit or metadata for the person's own photo.
+                } else if (wallpaper.uploader != null) {
                     WallpaperCredit(wallpaper, color = LumoraTheme.colors.onImageMuted)
                 } else {
                     Text(wallpaper.metaLine(), style = MaterialTheme.typography.bodyMedium, color = LumoraTheme.colors.onImageMuted)
                 }
             }
 
-            StatsRow(wallpaper)
+            if (!fromGallery) StatsRow(wallpaper)
 
 //            if (wallpaper.colors.isNotEmpty()) {
 //                PaletteRow(wallpaper.colors, onPick = { hex ->
@@ -333,20 +365,28 @@ fun DetailScreen(
             // com.lumora.wallpapers.ads.BannerAd(modifier = Modifier.fillMaxWidth())
 
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
-                SecondaryButton(
-                    text = stringResource(R.string.detail_download),
-                    onClick = onDownload,
-                    leadingIcon = Icons.Outlined.Download,
-                    modifier = Modifier.weight(1f),
-                    compact = true,
-                )
+                if (!fromGallery) {
+                    SecondaryButton(
+                        text = stringResource(R.string.detail_download),
+                        onClick = onDownload,
+                        leadingIcon = Icons.Outlined.Download,
+                        modifier = Modifier.weight(1f),
+                        compact = true,
+                    )
+                }
                 PrimaryButton(
-                    text = stringResource(if (wallpaper.isLive) R.string.preview_set_live else R.string.detail_set_wallpaper),
+                    text = stringResource(
+                        when {
+                            applied -> R.string.msg_wallpaper_set
+                            wallpaper.isLive -> R.string.preview_set_live
+                            else -> R.string.detail_set_wallpaper
+                        }
+                    ),
                     onClick = {
                         if (guide.step == GuideStep.PREVIEW) guide.go(null)
                         showTargets = true
                     },
-                    enabled = !applying,
+                    enabled = !applying && !applied,
                     trailingIcon = null,
                     modifier = Modifier.weight(1.65f).guideTarget(GuideStep.PREVIEW),
                     compact = true,
@@ -434,7 +474,7 @@ fun DetailScreen(
                             else -> stringResource(R.string.preview_set_on, stringResource(target.labelRes()))
                         },
                         onClick = { applyTo(target) },
-                        enabled = !applying,
+                        enabled = !applying && !applied,
                         trailingIcon = null,
                         modifier = Modifier.fillMaxWidth(),
                     )
